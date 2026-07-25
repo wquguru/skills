@@ -10,9 +10,17 @@
 # reproducibility), and the sub-paths to pull. The dir basename, prefixed with
 # `3rd-`, becomes the skill name (e.g. dashboarding -> 3rd-dashboarding) so
 # vendored skills are easy to spot apart from the self-written ones in ./skills/.
+# Override the prefix per-source with an optional `prefix:` field (e.g. matt-).
 # Run `just vendor` after editing, then `just link`.
 
 sources:
+  - repo: https://github.com/mattpocock/skills
+    ref: main
+    prefix: matt-                          # matt-grill-me, matt-grill-with-docs
+    include:
+      - skills/productivity/grill-me       # grill the user with questions to align before implementing (most popular)
+      - skills/engineering/grill-with-docs # shared-language grilling driven by the actual docs/source
+
   - repo: https://github.com/grafana/skills
     ref: main
     include:

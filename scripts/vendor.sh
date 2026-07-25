@@ -18,7 +18,8 @@ command -v python3 >/dev/null || { echo "✗ python3 required"; exit 1; }
 
 mkdir -p "$ext_dir"
 
-# Emit one TAB-separated line per source: repo \t ref \t include1,include2,...
+# Emit one TAB-separated line per source: repo \t ref \t prefix \t include1,include2,...
+# `prefix` is the skill-name prefix for this source (default "3rd-").
 parse_manifest() {
   python3 - "$manifest" <<'PY'
 import sys, yaml
@@ -26,8 +27,9 @@ doc = yaml.safe_load(open(sys.argv[1])) or {}
 for s in doc.get("sources", []):
     repo = s["repo"]
     ref = str(s.get("ref", "main"))
+    prefix = str(s.get("prefix", "3rd-"))
     inc = ",".join(s.get("include", []))
-    print(f"{repo}\t{ref}\t{inc}")
+    print(f"{repo}\t{ref}\t{prefix}\t{inc}")
 PY
 }
 
@@ -41,7 +43,7 @@ lock_tmp="$lock.tmp"
 } > "$lock_tmp"
 
 managed=()
-while IFS=$'\t' read -r repo ref inc; do
+while IFS=$'\t' read -r repo ref prefix inc; do
   [ -n "$repo" ] || continue
   if [ -z "$inc" ]; then
     echo "▸ $repo @ $ref — no include paths, skipping"
@@ -64,9 +66,10 @@ while IFS=$'\t' read -r repo ref inc; do
   for p in "${paths[@]}"; do
     src="$work/$p"
     base="$(basename "$p")"
-    # External skills get a 3rd- prefix so they're easy to spot and invoke
-    # apart from the self-written skills in ./skills/.
-    name="3rd-$base"
+    # External skills get a prefix (default "3rd-", overridable per-source via
+    # the manifest's `prefix:` field) so they're easy to spot and invoke apart
+    # from the self-written skills in ./skills/.
+    name="${prefix}${base}"
     if [ ! -f "$src/SKILL.md" ]; then
       echo "  ✗ $p — no SKILL.md, skipping"
       continue
