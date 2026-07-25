@@ -18,8 +18,10 @@ sources:
     ref: main
     prefix: matt-                          # matt-grill-me, matt-grill-with-docs
     include:
-      - skills/productivity/grill-me       # grill the user with questions to align before implementing (most popular)
-      - skills/engineering/grill-with-docs # shared-language grilling driven by the actual docs/source
+      - skills/productivity/grill-me         # grill the user with questions to align before implementing (most popular)
+      - skills/engineering/grill-with-docs   # shared-language grilling driven by the actual docs/source
+      - skills/productivity/grilling         # dep of grill-me/grill-with-docs: the relentless interview itself
+      - skills/engineering/domain-modeling   # dep of grill-with-docs: builds CONTEXT.md glossary + ADRs
 
   - repo: https://github.com/grafana/skills
     ref: main

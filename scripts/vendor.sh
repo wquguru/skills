@@ -63,6 +63,10 @@ while IFS=$'\t' read -r repo ref prefix inc; do
     echo "  ref: $ref"
     echo "  commit: $sha"
   } >> "$lock_tmp"
+  # Track the base names vendored from THIS source so that intra-source skill
+  # references (e.g. grill-me's body says "Run a /grilling session") get the
+  # same prefix applied — otherwise `/grilling` wouldn't resolve to matt-grilling.
+  src_bases=()
   for p in "${paths[@]}"; do
     src="$work/$p"
     base="$(basename "$p")"
@@ -93,9 +97,30 @@ else:
     open(path, "w", encoding="utf-8").write(new)
 PY
     managed+=("$name")
+    src_bases+=("$base")
     echo "  ✓ $name"
     echo "  skill: $name" >> "$lock_tmp"
   done
+  # Second pass: within this source, rewrite `/<base>` references in every
+  # vendored SKILL.md to `/<prefix><base>` so cross-skill links stay valid.
+  if [ -n "$prefix" ] && [ "${#src_bases[@]}" -gt 0 ]; then
+    python3 - "$ext_dir" "$prefix" "${src_bases[@]}" <<'PY'
+import sys, re, os
+ext_dir, prefix, bases = sys.argv[1], sys.argv[2], sys.argv[3:]
+for base in bases:
+    path = os.path.join(ext_dir, prefix + base, "SKILL.md")
+    if not os.path.isfile(path):
+        continue
+    text = open(path, encoding="utf-8").read()
+    orig = text
+    for other in bases:
+        # Match /<other> not already prefixed and not part of a longer token.
+        pat = r'(?<![\w/-])/' + re.escape(other) + r'(?![\w-])'
+        text = re.sub(pat, '/' + prefix + other, text)
+    if text != orig:
+        open(path, "w", encoding="utf-8").write(text)
+PY
+  fi
 done < <(parse_manifest)
 
 # Prune external/ dirs no longer in the manifest (only after a successful run with
