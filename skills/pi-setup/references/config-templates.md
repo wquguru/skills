@@ -63,7 +63,7 @@
 
 ## models.json — ZenMux（多模型聚合 provider）
 
-ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / Anthropic / OpenAI / DeepSeek 等。skill 默认写入 Gemini 3.5 Flash 付费版 + 限免版两个 model（同一 provider 块，不增加配置负担）：
+ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / Anthropic / OpenAI / DeepSeek / inclusionAI 等。skill 默认写入 Gemini 3.5 Flash 付费版 + 限免版 + inclusionAI Ling-3.0-flash 三个 model（同一 provider 块，不增加配置负担）：
 
 ```json
 {
@@ -108,6 +108,15 @@ ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / An
           "contextWindow": 1048576,
           "maxTokens": 65536,
           "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        },
+        {
+          "id": "inclusionai/ling-3.0-flash",
+          "name": "Ling 3.0 Flash (ZenMux)",
+          "reasoning": false,
+          "input": ["text"],
+          "contextWindow": 262144,
+          "maxTokens": 8192,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
         }
       ]
     }
@@ -121,9 +130,14 @@ ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / An
 - `maxTokens: 65536` —— Gemini 3.5 Flash 输出上限 64K，**reasoning_tokens 计入 output**，给小了会 finish_reason:length 截断
 - `contextWindow: 1048576` —— Gemini 3.5 Flash 输入 1M，写小会限制 Pi 的预算估算
 
+Ling-3.0-flash 条目的要点（2026-07 实测，ZenMux catalog `GET /api/v1/models` 核对）：
+- `reasoning: false`、**不写 `thinkingLevelMap`** —— ZenMux 侧 `capabilities.reasoning: false`，是非推理模型；若把它设为默认模型，settings.json 的 `defaultThinkingLevel` 用 `"off"`
+- `contextWindow: 262144`（262K）、`maxTokens: 8192` —— 与 catalog 一致
+- 124B MoE / 5.1B active，便宜量大，适合当"廉价执行模型"（配合 pi-sub-agent skill 做委派执行）
+
 `apiKey` 字段适配密钥位置：
 - 密钥在 `~/.gemini-zenmux-new` / `~/.zenmux` 等独立文件（`API_KEY=` 或 `ZENMUX_API_KEY=` 开头）→ 上面模板的 `!awk` 形式，文件路径按检测到的替换
-- 密钥在 live env → 简化为 `"apiKey": "ZENMUX_API_KEY"`（值是变量名）
+- 密钥在 live env → **优先用 `!shell` 惰性读形式**：`"!zsh -ic 'printenv ZENMUX_API_KEY' 2>/dev/null | tail -1"`。文档宣称的裸变量名简化形式 `"apiKey": "ZENMUX_API_KEY"` 在自定义 provider 上实测会 `403 access_denied`（坑 9，pi 0.81.1 复现），不要用
 - 密钥在 shell rc 但未 export → `"!zsh -ic 'echo $ZENMUX_API_KEY' 2>/dev/null | tail -1"`（shell 按用户实际 shell 替换）
 
 **追加其它 ZenMux 模型**（Claude / GPT / DeepSeek-via-zenmux 等）：往上面 `models` 数组追加同样结构的对象即可，model id 见 https://zenmux.ai 当前 catalog。skill 不硬编码这些以免 catalog 改动导致配置失效。
@@ -132,7 +146,7 @@ ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / An
 
 `enabledModels` 用用户在 AskUserQuestion Q1 多选的结果填充。Ring 必须用 `provider/id` 形式 `ant-ling/Ring-2.6-1T`（避免重名冲突）；ZenMux 同理写 `zenmux/google/gemini-3.5-flash`；DeepSeek 无歧义可省前缀。
 
-如果用户 Q1 选了 ZenMux Gemini，`enabledModels` **同时加入付费版和免费版**，方便 Ctrl+L 切换：
+如果用户 Q1 选了 ZenMux，`enabledModels` **同时加入 Gemini 付费版、免费版和 Ling-3.0-flash**，方便 Ctrl+L 切换：
 
 ```json
 {
@@ -144,10 +158,13 @@ ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / An
     "deepseek-v4-flash",
     "ant-ling/Ring-2.6-1T",
     "zenmux/google/gemini-3.5-flash",
-    "zenmux/google/gemini-3.5-flash-free"
+    "zenmux/google/gemini-3.5-flash-free",
+    "zenmux/inclusionai/ling-3.0-flash"
   ]
 }
 ```
+
+若默认模型是 Ling-3.0-flash（纯执行机配置）：`defaultProvider: "zenmux"`、`defaultModel: "inclusionai/ling-3.0-flash"`、`defaultThinkingLevel: "off"`。
 
 `pi install` 会自动往 settings.json 追加 `packages` 数组，不用手写。 DeepSeek **不进 models.json**（内置 provider，规格随 `pi update` 维护，手配会固化旧值——坑 7）。
 

@@ -1,14 +1,14 @@
 ---
 name: pi-setup
-description: This skill should be used when the user wants to install or configure Pi Agent (@earendil-works/pi-coding-agent) with DeepSeek (built-in), Ant-Ling Ring-2.6-1T (single-model custom provider), and ZenMux (multi-model OpenAI-compatible aggregator including Gemini 3.5 Flash, Claude, GPT), including auth, models.json, settings.json, a curated extension set, and known-pitfall fixes. Triggers on "配置 pi"、"setup pi agent"、"pi 装一下"、"配 ring/deepseek/gemini/zenmux 到 pi".
+description: This skill should be used when the user wants to install or configure Pi Agent (@earendil-works/pi-coding-agent) with DeepSeek (built-in), Ant-Ling Ring-2.6-1T (single-model custom provider), and ZenMux (multi-model OpenAI-compatible aggregator including Gemini 3.5 Flash, inclusionAI Ling-3.0-flash, Claude, GPT), including auth, models.json, settings.json, a curated extension set, and known-pitfall fixes. Triggers on "配置 pi"、"setup pi agent"、"pi 装一下"、"配 ring/deepseek/gemini/zenmux/ling 到 pi".
 license: MIT
 allowed-tools: "Read,Write,Edit,Bash,AskUserQuestion"
-version: "1.1.0"
+version: "1.2.0"
 ---
 
 # Pi Setup
 
-帮用户从零配置 Pi Agent，搭配 DeepSeek V4（内置）+ Ant-Ling Ring-2.6-1T（单模型自定义 provider）+ ZenMux（多模型聚合 provider，含 Gemini 3.5 Flash、Claude、GPT 等），装一套精选扩展，并自动规避 8 个已知坑。
+帮用户从零配置 Pi Agent，搭配 DeepSeek V4（内置）+ Ant-Ling Ring-2.6-1T（单模型自定义 provider）+ ZenMux（多模型聚合 provider，含 Gemini 3.5 Flash、inclusionAI Ling-3.0-flash、Claude、GPT 等），装一套精选扩展，并自动规避 10 个已知坑。
 
 用户输入的参数：$ARGUMENTS
 
@@ -82,7 +82,7 @@ shell rc 选择按 `$SHELL` 推导：zsh→`~/.zshrc`，bash→`~/.bashrc`(交�
 - `deepseek-v4-pro`（DeepSeek V4 Pro，1M ctx，内置）
 - `deepseek-v4-flash`（DeepSeek V4 Flash，1M ctx，内置，便宜）
 - `ant-ling/Ring-2.6-1T`（蚂蚁 Ring 2.6 1T，256K ctx，自定义）
-- `zenmux/google/gemini-3.5-flash`（ZenMux 聚合，Google 5月19日 GA，agentic 强；**会同时启用 `-free` 限免版方便切换**，跨家对比 Claude/GPT 也走这个 provider，setup 后追加到 models.json 即可）
+- `zenmux/google/gemini-3.5-flash`（ZenMux 聚合，Google 5月19日 GA，agentic 强；**会同时启用 `-free` 限免版和 `inclusionai/ling-3.0-flash`（124B MoE / 5.1B active，262K ctx，非推理模型，便宜量大，适合当廉价执行模型）**——三个模型共用同一个 provider 块，不占额外问答槽位；跨家对比 Claude/GPT 也走这个 provider，setup 后追加到 models.json 即可）
 - 在 question 文案里写明"默认建议全选——它们都进 Ctrl+P 循环列表，不占额外上下文"
 
 **Q2 — 默认模型**（单选，选项来自 Q1 已选项）
@@ -90,7 +90,7 @@ shell rc 选择按 `$SHELL` 推导：zsh→`~/.zshrc`，bash→`~/.bashrc`(交�
 
 **Q3 — 默认 thinking 级别**（单选）
 - `xhigh`（最强推理，Ring 烧 token 多但质量高）/ `high`（Gemini 3.5 Flash 默认推荐档）/ `medium`（通用） / `off`
-- 提示：这是全局值，跨模型映射不同（DeepSeek 的 minimal/low/medium 不支持会被 clamp；Gemini 的 xhigh 在 thinkingLevelMap 里映射回 high）
+- 提示：这是全局值，跨模型映射不同（DeepSeek 的 minimal/low/medium 不支持会被 clamp；Gemini 的 xhigh 在 thinkingLevelMap 里映射回 high；Ling-3.0-flash 是**非推理模型**，若默认模型选它则 `defaultThinkingLevel` 直接写 `"off"`）
 
 **Q4 — 扩展集**（单选）
 - 全量 22 个（功能 8 + TUI 9 + 行为 5，约 7.7k tokens）/ 仅核心（mcp-adapter、web-access、subagents、fff、context-prune）/ 跳过扩展
@@ -106,7 +106,7 @@ shell rc 选择按 `$SHELL` 推导：zsh→`~/.zshrc`，bash→`~/.bashrc`(交�
 - `~/.pi/agent/auth.json` → DeepSeek key（`!awk` 从 `~/.deepseek` 或检测到的位置惰性读），`chmod 600`
 - `~/.pi/agent/models.json` → 把用户选中的自定义 provider 都写进 `providers`：
   - 选了 Ring → `ant-ling` provider 块
-  - 选了 ZenMux Gemini → `zenmux` provider 块（**默认同时包含 `google/gemini-3.5-flash` + `google/gemini-3.5-flash-free` 两个模型**，apiKey 用 `!awk` 从检测到的 ZenMux 密钥文件惰性读）
+  - 选了 ZenMux → `zenmux` provider 块（**默认同时包含 `google/gemini-3.5-flash` + `google/gemini-3.5-flash-free` + `inclusionai/ling-3.0-flash` 三个模型**，apiKey 用 `!awk` 从检测到的 ZenMux 密钥文件惰性读；**注意坑 9：自定义 provider 的 `apiKey` 写裸环境变量名会 403，必须用 `!shell` 惰性读形式**）
   - 两者都选 → 两个 provider 都写进同一个 `providers` 对象（合并，不要互相覆盖）
 - `~/.pi/agent/settings.json` → defaultProvider/Model、defaultThinkingLevel、enabledModels（用户在 Q1 选的；ZenMux 模型在 `enabledModels` 里用 `zenmux/google/gemini-3.5-flash` 形式）
 - DeepSeek **不写 models.json**（内置，手配有害——见坑 7）
@@ -124,7 +124,7 @@ shell rc 选择按 `$SHELL` 推导：zsh→`~/.zshrc`，bash→`~/.bashrc`(交�
 
 ```bash
 cat ~/.pi/agent/models.json | python3 -m json.tool >/dev/null && echo "models.json valid"
-pi --list-models | grep -iE 'Ring|deepseek-v4|gemini'
+pi --list-models | grep -iE 'Ring|deepseek-v4|gemini|ling-3'
 cd /tmp && pi --provider <默认provider> --model <默认model> -p "say pong" --no-extensions
 pi -p "say hi" 2>&1 | grep -i conflict   # 无输出 = 快捷键冲突已解
 ```
@@ -142,7 +142,13 @@ curl -s -X POST https://zenmux.ai/api/v1/chat/completions \
 
 输出非空 = ZenMux 可达、key 有效、reasoning_effort 透传正常。空 content + `finish_reason:length` 多半是 `max_tokens` 给小了（Gemini 3.5 Flash 默认会先 reasoning，必须 ≥2K）。
 
-任何一步 `400 Invalid Request Messages` 或截断、或其它异常，**先查** `references/troubleshooting.md`（7 个坑的现象→复现→根因→解法），按 curl 探针二分定位，再动手。
+Ling-3.0-flash 再补一发端到端 smoke（非推理模型，无需 reasoning_effort）：
+
+```bash
+cd /tmp && pi --provider zenmux --model inclusionai/ling-3.0-flash -p "reply with exactly: PONG" --no-extensions
+```
+
+任何一步 `400 Invalid Request Messages`、`403 access_denied`、截断或其它异常，**先查** `references/troubleshooting.md`（10 个坑的现象→复现→根因→解法），按 curl 探针二分定位，再动手。
 
 ## 输出
 
