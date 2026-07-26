@@ -60,6 +60,39 @@ In the observed configuration, fork-style workers inherited the parent model and
 ignored overrides. Because the harness version was not recorded, treat this only as a
 reason to verify current behavior before using forks for cost-sensitive work.
 
+## Field observation 2026-07-25: lead-orchestrator loop (Q-Solo Terminal)
+
+One full project run in Claude Code (harness version not recorded): a Fable lead ran
+an hourly autonomous loop that implemented a 5-phase spec-first frontend (9 pages,
+183 unit + 92 e2e tests, 11 commits) in ~10 iterations over ~13 hours.
+
+- Workers: 21 non-fork `general-purpose` subagents, every one dispatched with an
+  explicit `model` override (`sonnet` or `opus`). All requested overrides were
+  accepted by the harness and output quality was consistent with the requested tier.
+  **Effective model was never independently verified** — this run pinned but did not
+  verify, so it does not upgrade the inheritance/override claim above; it only adds
+  that explicit overrides on non-fork agents behaved as requested in this harness.
+- Spend shape (subagent-reported tokens, not billing data): ~3.4M worker tokens
+  total — roughly 300k spec distillation (Sonnet), 1.6M implementation (Opus),
+  500k browser/semantic verification (Sonnet), 900k fix/hardening (Sonnet). The
+  Fable lead performed only routing, arbitration, gate re-runs, and commits.
+- Independent semantic verifiers (separate Sonnet agents driving a real browser)
+  caught 17 real defects across the run **while all deterministic gates (build,
+  typecheck, unit, e2e) were green**, including defect classes tests cannot express
+  (mislabeled fixture risk direction, stuck `aria-hidden` from unfired exit
+  animations). This is direct support for "deterministic gates never replace
+  semantic review," with a measured catch count.
+- Two worker stalls occurred when a verification worker waited on background tasks
+  that could not notify it (~115k tokens across two resumptions). Adding an explicit
+  "synchronous calls only; never background/monitor waits" rule to worker packets
+  eliminated the failure mode for the rest of the run.
+
+Permitted conclusion: a routed lead-orchestrator loop can carry a multi-day project
+with the premium lead confined to orchestration. No single-agent baseline was run,
+so this establishes feasibility and spend shape, not non-inferiority or a universal
+saving; it does not qualify as an adoption-rule pass under
+`references/routing-and-evaluation.md`.
+
 ## Updating this record
 
 For every changed default, record the official page, access date, exact supported

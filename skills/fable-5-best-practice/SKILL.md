@@ -158,9 +158,16 @@ time. Read `references/prompt-patterns.md` for worker and verifier packets.
 
 Deterministic gates reduce risk only for the properties they encode. They can justify
 testing a cheaper worker but never replace semantic review for unencoded requirements.
+For multi-phase projects where the Fable lead should carry only judgment, the
+field-validated lead-orchestrator loop (distill to contract files on disk → routed
+implementers → independent semantic verifier → bounded fixer → lead gates and
+commits) is documented in `references/prompt-patterns.md`, with the supporting run
+and its adoption limits in `references/evidence-notes.md` (2026-07-25).
 
 In one unversioned Claude Code observation, workers with no explicit model inherited
-the Fable lead and fork-style workers ignored overrides. Verify current inheritance and
+the Fable lead and fork-style workers ignored overrides. In a later run (2026-07-25),
+explicit overrides on 21 non-fork workers behaved as requested, though effective
+models were pinned, not independently verified. Verify current inheritance and
 override behavior before relying on it; avoid forks when cost behavior is uncertain.
 
 ## Prompting and migration
