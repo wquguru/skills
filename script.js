@@ -99,8 +99,8 @@ const I18N_ZH = {
     "审计循环运行的 agent 任务、过期记忆文件、臃肿 prompt 与指令漂移，让自主工作保持可靠。",
   "skill.english-swe-daily":
     "帮助软件工程师在站会、Slack、代码评审、会议和日常闲聊中说出更自然的英语。",
-  "skill.fable-5-best-practice":
-    "路由 Claude 模型分层与 effort 档位，先诊断再升级，并处理 refusal、fallback 与长时程 Fable 5 任务。",
+  "skill.claude-5-best-practice":
+    "在 Haiku 4.5 / Sonnet 5 / Opus 5 / Fable 5 之间路由模型分层与 effort 档位，以被接受结果的总成本为目标；先诊断再升级，并处理 refusal、fallback 与长时程 agent 任务。原名 <code>fable-5-best-practice</code>。",
   "skill.gpt-5-6-best-practice":
     "在 Sol、Terra、Luna 之间优化 GPT-5.6 Codex 的模型分层、reasoning-effort 与子代理选择，以被接受结果的总成本为目标。",
   "skill.grafana-best-practice":

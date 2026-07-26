@@ -1,4 +1,4 @@
-# 故障排查：8 个已知坑
+# 故障排查：10 个已知坑
 
 每个坑按 现象 → 复现 → 根因 → 解法 → 回退 组织。遇异常先对照这里，再用 curl 探针二分定位。
 
@@ -70,6 +70,25 @@
 - **解法**：models.json 的 `maxTokens` 至少给到 2048，长任务给 65536；不要按"我只要一句话回答"思路压小。
 - **额外提醒（认知坑）**：Pi footer 显示 `↑input ↓output R<n>` 中的 **R 是 cacheRead 不是 reasoning**——核对成本时不要把 R 乘 output 单价（实际成本会差一个数量级，cacheRead 单价只有 input 的 1/10）。真实账单以服务端 dashboard 为准。
 
+## 坑 9 — 自定义 provider 的 `apiKey` 写裸环境变量名 → `403 access_denied`
+
+- **现象**：models.json/auth.json 里写 `"apiKey": "ZENMUX_API_KEY"`（文档宣称的"值为变量名"简化形式），pi 调该 provider 一律 `403: {"code":"403","type":"access_denied","message":"You have no permission to access this resource"}`。
+- **复现**（pi 0.81.1 + ZenMux 自定义 provider）：三方交叉验证——
+  1. `curl` 直接打 `https://zenmux.ai/api/v1/chat/completions` 带同一个 key → 200，key 本身有效；
+  2. `pi --api-key "$ZENMUX_API_KEY" ...` → 正常，pi 能用这个 key；
+  3. 只有配置文件里的裸变量名形式 → 403。锅在 pi 对该形式的解析，不在 key/模型。
+- **根因**：未完全隔离；实测结论是"`!shell` 命令形式可用、裸变量名形式不可用"（可能仅限自定义 provider 或该版本）。
+- **解法**：统一用惰性 shell 读：`"apiKey": "!zsh -ic 'printenv ZENMUX_API_KEY' 2>/dev/null | tail -1"`（auth.json 同）。写完 `chmod 600 ~/.pi/agent/auth.json`。
+- **排查顺序**：遇到自定义 provider 403，先跑上面 1/2 两步交叉验证，确认 key 有效后直接换 `!shell` 形式，不要浪费时间换 key。
+
+## 坑 10 — ZenMux 偶发死挂：请求无响应、pi 进程冻结
+
+- **现象**：pi 调 ZenMux 模型（实测 `inclusionai/ling-3.0-flash`）偶发整个请求挂死——pi 进程 CPU 时间冻结不涨、零输出、零文件产出，挂 10 分钟以上也不超时。
+- **复现**：低频瞬态（一次实测约 1/10 会话级；同批 8 次采样全部正常），无法稳定复现。
+- **根因**：网关/上游瞬态故障，请求级别，不是 key、模型或配置问题。
+- **判别**：`curl -s -o /dev/null -w '%{http_code}' https://zenmux.ai/api/v1` 秒回（404 也算通）= 网关可达，挂死是请求级瞬态 → 直接杀掉重跑同样的命令，通常立刻成功。
+- **解法（自动化必做）**：任何脚本化调用包一层硬超时 + 有限重试（如 `timeout` 或驱动侧 5 分钟无进展即杀）；交互式使用发现卡住直接 Ctrl+C 重发。
+
 ## 通用 curl 探针
 
 ```bash
@@ -96,6 +115,11 @@ KEY=$(awk -F= '/^(ZENMUX_)?API_KEY=/{print $2; exit}' ~/.gemini-zenmux-new 2>/de
 curl -s -X POST https://zenmux.ai/api/v1/chat/completions \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"model":"google/gemini-3.5-flash-free","messages":[{"role":"user","content":"reply pong"}],"max_tokens":2048,"reasoning_effort":"low"}'
+
+# ZenMux Ling-3.0-flash（非推理模型，不发 reasoning_effort）
+curl -s -X POST https://zenmux.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"model":"inclusionai/ling-3.0-flash","messages":[{"role":"user","content":"reply with exactly: PONG"}],"max_tokens":50}'
 
 # Gemini reasoning_effort 不支持 xhigh，映射到 high
 for eff in minimal low medium high; do

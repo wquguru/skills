@@ -2,6 +2,22 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格的精简版。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.2.0] - 2026-07-25
+
+### 新增
+
+- **ZenMux 新增 `inclusionai/ling-3.0-flash`**（124B MoE / 5.1B active，262K ctx，`maxTokens 8192`，`reasoning: false` 非推理模型）。与 Gemini 付费/限免版共用同一 `zenmux` provider 块与 Q1 选项，不占额外问答槽位。适合当"廉价执行模型"（配合 pi-sub-agent skill 做委派执行）。若设为默认模型，`defaultThinkingLevel` 用 `"off"`。
+- **坑 9**：自定义 provider 的 `apiKey` 写裸环境变量名形式（`"apiKey": "ZENMUX_API_KEY"`）→ `403 access_denied`（pi 0.81.1 实测）。修复：统一用 `!shell` 惰性读形式；附 curl / `pi --api-key` 交叉验证排查法。
+- **坑 10**：ZenMux 偶发请求级死挂（pi 进程 CPU 冻结、零输出，实测约 1/10 会话级）。判别：网关 curl 秒回 = 请求级瞬态；解法：自动化包硬超时 + 有限重试，交互式直接杀掉重发。
+- **§7 验证**新增 Ling-3.0-flash 端到端 smoke（`pi -p "reply with exactly: PONG"`）；通用 curl 探针新增 ling 段。
+
+### 修订
+
+- description / 标题副文 / Q1 / §4 / enabledModels 模板同步加入 ling；坑数 8 → 10。
+- **apiKey live-env 建议反转**：原"live env 可简化为裸变量名"改为"优先 `!shell` 惰性读"（源自坑 9）。
+
+---
+
 ## [1.1.0] - 2026-05-20
 
 ### 新增
