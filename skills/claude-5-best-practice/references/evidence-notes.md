@@ -1,4 +1,4 @@
-# Claude Fable 5 evidence notes
+# Claude 5 evidence notes
 
 This is a dated provenance record, not an operating policy. Reverify load-bearing
 facts against current official documentation before implementation or quotation.
@@ -9,6 +9,27 @@ facts against current official documentation before implementation or quotation.
 2. Anthropic announcements ordered by update date.
 3. Controlled same-harness comparisons.
 4. Individual field observations.
+
+Checked on 2026-07-26 (Claude Opus 5 launch review):
+
+- Anthropic, “Models overview”
+  (https://platform.claude.com/docs/en/docs/about-claude/models/overview): the current
+  four-model comparison table — IDs, pricing, context, max output, adaptive thinking,
+  knowledge cutoffs, and the Sonnet 5 introductory price through 2026-08-31.
+- Anthropic, “Effort”
+  (https://platform.claude.com/docs/en/build-with-claude/effort): per-model effort
+  ladders and recommendations, the `high` default, `output_config.effort` placement,
+  and the prompt-cache invalidation rule for changing effort mid-conversation.
+- Anthropic, “Migrating from Claude Opus 4.8 to Claude Opus 5”
+  (https://platform.claude.com/docs/en/about-claude/models/migration-guide): thinking
+  on by default, the `xhigh`/`max` + disabled-thinking 400, the Opus 5 vs Fable 5
+  comparison (retention, Priority Tier, price), refusal billing, and the
+  `server-side-fallback-2026-07-01` header.
+- Anthropic, “Introducing Claude Opus 5”
+  (https://www.anthropic.com/news/claude-opus-5): positioning as near-Fable capability
+  at half the price, CursorBench within 0.5% of Fable 5 at max effort, a remaining
+  Fable 5 lead on cybersecurity exploitation tasks, launch date 2026-07-24, and
+  availability on claude.ai, Claude Code, the API, and Cowork.
 
 Checked on 2026-07-10:
 
@@ -33,15 +54,17 @@ Checked on 2026-07-10:
 
 ## Volatile fact ledger
 
-| Claim | Source | Confidence on 2026-07-10 | Boundary |
+| Claim | Source | Confidence on 2026-07-26 | Boundary |
 | --- | --- | --- | --- |
-| Model ID `claude-fable-5`; 1M context; up to 128k output | Fable product/model documentation | High | Aliases and limits can change |
-| $10/MTok input and $50/MTok output | Fable product page | High | API price does not describe subscription credits |
-| 30-day retention; unavailable under zero data retention | Model/migration documentation | High | Contract and workspace policy are volatile |
-| Adaptive thinking always on; effort `low` through `max`; thinking display summarized or omitted | Migration/thinking documentation | High | Request schema can change |
-| Task budgets use `task-budgets-2026-03-13` and are unsupported by Claude Code/Cowork | Task-budget documentation | Medium | Beta header and surface support are volatile |
-| Refusals are HTTP 200 with `stop_reason: "refusal"` | Stop-reason documentation | High | Category metadata is non-exhaustive |
-| Server fallback uses `fallbacks` with `server-side-fallback-2026-06-01`; SDK/manual alternatives and platform exclusions apply | Fallback documentation | Medium | Reverify header, SDK list, cache credit, and exclusions |
+| IDs `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5`; all 1M context and 128k max output | Models overview | High | Aliases and limits can change |
+| Fable 5 $10/$50, Opus 5 $5/$25, Sonnet 5 $3/$15 (intro $2/$10 to 2026-08-31), Haiku 4.5 $1/$5 per MTok | Models overview | High | API price does not describe subscription credits; the intro price expires |
+| Opus 5 is near-Fable on coding/knowledge work (CursorBench within 0.5% at max effort) but behind on cybersecurity exploitation | Opus 5 announcement | Medium | Vendor-reported benchmarks, no independent replication and no local eval |
+| Fable 5 requires 30-day retention, has no ZDR, and no Priority Tier; Opus 5 and Sonnet 5 have both | Migration guide | High | Contract and workspace policy are volatile |
+| Adaptive thinking on by default across Fable 5/Opus 5/Sonnet 5; effort `low` through `max`, default `high`; thinking display summarized or omitted | Effort and migration documentation | High | Request schema can change |
+| On Opus 5, disabled thinking at `xhigh`/`max` returns 400 | Migration guide | High | Behavior is model-specific |
+| Task budgets use `task-budgets-2026-03-13`, minimum 20k tokens, unsupported by Claude Code/Cowork | Task-budget and migration documentation | Medium | Beta header and surface support are volatile |
+| Refusals are HTTP 200 with `stop_reason: "refusal"`; input is not billed when refused before any output | Stop-reason documentation and migration guide | High | Category metadata is non-exhaustive |
+| Server fallback uses `fallbacks` with `server-side-fallback-2026-07-01`; SDK/manual alternatives and platform exclusions apply | Migration guide (supersedes the `2026-06-01` header recorded on 2026-07-10) | Medium | Reverify header, SDK list, cache credit, and exclusions |
 
 Do not copy beta headers or platform matrices into durable implementation without a
 fresh official lookup.
@@ -92,6 +115,29 @@ with the premium lead confined to orchestration. No single-agent baseline was ru
 so this establishes feasibility and spend shape, not non-inferiority or a universal
 saving; it does not qualify as an adoption-rule pass under
 `references/routing-and-evaluation.md`.
+
+## Policy change 2026-07-26: Opus 5 becomes the default lead
+
+The skill was renamed from `fable-5-best-practice` to `claude-5-best-practice` and the
+tier table was rewritten so that Opus 5 is the default lead and Fable 5 must be
+affirmatively justified. What supports this and what does not:
+
+- **Supported by documentation:** the price ratio (2:1), identical context and output
+  limits, the shared effort ladder, and the ZDR/Priority Tier split. The derived rule
+  “an Opus 5 run at `max` can spend roughly twice the tokens of a Fable 5 run at
+  `high` before it costs more” follows from published per-token pricing alone.
+- **Vendor-reported, not independently verified:** near-parity on coding and knowledge
+  work, and the residual Fable 5 lead on cybersecurity exploitation. No paired local
+  runs have been executed on this repo's workloads.
+- **Not established:** that Opus 5 is non-inferior on *this user's* task families. The
+  premium gate's new presumption is a routing default, not an adoption-rule pass under
+  `routing-and-evaluation.md`. A concrete contract failure on Opus 5 at `max` still
+  justifies Fable 5 for that task.
+
+Both field observations above predate Opus 5 (they ran with a Fable lead when Fable
+was the only frontier option). Their evidence about worker inheritance, override
+behavior, and the value of independent semantic verification carries over unchanged;
+their choice of a Fable lead does not.
 
 ## Updating this record
 

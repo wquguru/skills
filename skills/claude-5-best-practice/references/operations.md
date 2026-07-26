@@ -1,4 +1,4 @@
-# Fable operating rules
+# Claude 5 operating rules
 
 Use this reference for substantial, high-effort, analysis-only, or long-running work.
 These rules preserve scope without obscuring the routing decision in `SKILL.md`.

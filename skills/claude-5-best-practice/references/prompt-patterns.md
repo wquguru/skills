@@ -1,4 +1,4 @@
-# Compact packets for Fable work
+# Compact packets for Claude 5 work
 
 Use these shapes only when the field affects execution. Do not repeat rules already
 provided by the active system, repository, or skill.

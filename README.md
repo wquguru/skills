@@ -7,33 +7,40 @@ A small collection of practical Agent Skills.
 
 ## Skills
 
-### `fable-5-best-practice`
+### `claude-5-best-practice`
 
-Guides agents and users in getting the most out of Claude Fable 5 for ambitious,
-long-running work. It routes tasks across the Haiku / Sonnet / Opus / Fable
-tiers, walks a diagnose-before-escalating ladder for effort and model changes,
-covers Fable-specific API behavior (adaptive thinking, refusal stop reasons,
-fallback), and keeps progress claims tied to real tool evidence. Volatile facts
-such as pricing, retention, and beta headers live in a dated
-`references/evidence-notes.md` provenance snapshot.
+> Renamed from `fable-5-best-practice` in July 2026, when Claude Opus 5 shipped
+> near-Fable capability at half the price and the routing advice stopped being
+> about one model. Reinstall under the new name.
 
-The skill is especially useful when migrating older prompts or skills to
-Fable 5: it calls out over-constrained legacy prompting, refusal risks,
-boundary setting, memory files, verifier agents, long-running run design, and
+Optimizes the cost of an *accepted result* across the Claude 5 generation —
+Haiku 4.5 / Sonnet 5 / Opus 5 / Fable 5 — rather than the price of a token. It
+treats Opus 5 as the default lead, makes Fable 5 something you justify instead
+of assume, and prefers climbing the effort ladder (`low` → `max`) on Opus 5
+before escalating a tier. It also walks a diagnose-before-escalating loop for
+failures, routes subagents with pinned worker models, covers Claude 5 API
+behavior (adaptive thinking, effort and prompt caching, refusal stop reasons,
+fallback, ZDR and Priority Tier constraints), and keeps progress claims tied to
+real tool evidence. Volatile facts such as pricing, retention, and beta headers
+live in a dated `references/evidence-notes.md` provenance snapshot.
+
+The skill is especially useful when migrating older prompts or skills forward:
+it calls out over-constrained legacy prompting, the Opus 4.8 → Opus 5 thinking
+and effort breaks, refusal risks, verifier agents, long-running run design, and
 long-run communication style.
 
 Install:
 
 ```bash
-npx skills add https://github.com/wquguru/skills --skill fable-5-best-practice
+npx skills add https://github.com/wquguru/skills --skill claude-5-best-practice
 ```
 
 Ask for help with prompts like:
 
-- "Is this task Fable-worthy?"
-- "Help me write a Fable 5 prompt for a multi-day coding task."
-- "Review this old skill before migrating it to Fable 5."
-- "My Fable run missed the acceptance criteria — raise effort or change model?"
+- "Does this task actually need Fable 5, or is Opus 5 enough?"
+- "Help me write an Opus 5 prompt for a multi-day coding task."
+- "Review this old skill before migrating it to Claude 5."
+- "My run missed the acceptance criteria — raise effort or change model?"
 
 ### `gpt-5-6-best-practice`
 
@@ -216,11 +223,14 @@ external.lock     # resolved upstream commit SHAs (auto-generated)
 scripts/
   vendor.sh       # pulls external.yml sources into external/
 skills/           # self-written skills (published)
-  fable-5-best-practice/
+  claude-5-best-practice/
     SKILL.md
     references/
+      api-runtime.md
       evidence-notes.md
+      operations.md
       prompt-patterns.md
+      routing-and-evaluation.md
   gpt-5-6-best-practice/
     SKILL.md
     references/
