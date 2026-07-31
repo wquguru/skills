@@ -5,6 +5,15 @@
 
 A small collection of practical Agent Skills.
 
+> **Public monorepo.** Anyone can clone this repo, run `just add`, or install
+> individual skills with `npx skills add`. It does not depend on any private
+> tooling. The install loop links into Claude Code, Codex, and Grok skill dirs.
+
+**Catalog:** self-authored skills live under [`skills/`](./skills/) (see also the
+[GitHub Pages registry](https://wquguru.github.io/skills/)). Highlighted ones
+below; the full set is every folder with a `SKILL.md`. Third-party modules are
+declared in [`external.yml`](./external.yml) and materialised by `just vendor`.
+
 ## Skills
 
 ### `claude-5-best-practice`
@@ -39,7 +48,7 @@ Ask for help with prompts like:
 
 - "Does this task actually need Fable 5, or is Opus 5 enough?"
 - "Help me write an Opus 5 prompt for a multi-day coding task."
-- "Review this old skill before migrating it to Claude 5."
+- "Review this old skill before migrating to Claude 5."
 - "My run missed the acceptance criteria — raise effort or change model?"
 
 ### `gpt-5-6-best-practice`
@@ -174,92 +183,65 @@ Prerequisites:
 
 ## Local Development
 
-For local hacking, the `Justfile` symlinks every skill under `skills/` **and**
-`external/` into both Claude Code (`~/.claude/skills/`) and Codex
-(`~/.codex/skills/`), so edits in this repo take effect immediately without
-re-publishing.
+For local hacking, the `Justfile` is **self-contained**: it symlinks every skill
+under `skills/` **and** `external/` into Claude Code (`~/.claude/skills/`),
+Codex (`~/.codex/skills/`), and Grok (`~/.grok/skills/`), so edits take effect
+immediately without re-publishing. No private sibling repo is required.
 
 ```bash
-just add      # symlink all skills (skills/ + external/) into ~/.claude + ~/.codex
+just add      # symlink all skills (skills/ + external/) into agent dirs
 just remove   # remove only the symlinks that point back into this repo
-just status   # show install status for each skill in both destinations
+just status   # show install status for each skill in all destinations
 just vendor   # pull third-party skills declared in external.yml into external/
 just          # list available recipes
 ```
 
 `add` is idempotent and never clobbers: an existing real directory or a symlink
-from another source is left untouched and reported as skipped. `remove` only
-removes symlinks that resolve to this repo. After adding a new skill folder, just
-re-run `just add`.
+from another install tree is left untouched and reported as skipped
+(`foreign symlink`). `remove` only removes symlinks that point back into this
+repo. After adding a new skill folder, re-run `just add`.
 
 ## External (third-party) skills
 
 `skills/` holds the skills authored here (and published via `npx skills add`).
-Third-party skills from other repos are **not** copied in — they are vendored
-separately so this repo stays purely self-written and free of foreign licenses:
+Third-party skills from other repos are **not** copied into git — they are
+vendored separately so this public repo stays purely self-written and free of
+foreign licenses:
 
 1. Declare sources in `external.yml` — a repo, a `ref` (branch/tag/commit), and
    the sub-paths to pull. Each dir's basename, prefixed with `3rd-`, becomes the
    skill name (e.g. `dashboarding` → `3rd-dashboarding`).
 2. `just vendor` shallow/sparse-clones each source, copies the named skill dirs
-   into `external/` (git-ignored) under their `3rd-`-prefixed names, rewrites each
+   into `external/` (git-ignored) under their prefixed names, rewrites each
    `SKILL.md` frontmatter `name` to match, and records the exact upstream commit
    SHA in `external.lock`.
 3. `just add` symlinks them alongside the self-written skills.
 
-The `3rd-` prefix makes vendored skills easy to spot and invoke apart from the
-self-written ones in `skills/`. Only `external.yml` + `external.lock` are
-committed; the vendored code is not. Re-run `just vendor` any time to refresh (or
-after pinning a `ref`). A name that would collide with a self-written
-`skills/<name>` is skipped; entries removed from `external.yml` are pruned from
-`external/` on the next `just vendor`.
+Only `external.yml` + `external.lock` are committed; the vendored code is not.
+Re-run `just vendor` any time to refresh (or after pinning a `ref`). A name that
+would collide with a self-written `skills/<name>` is skipped; entries removed
+from `external.yml` are pruned from `external/` on the next `just vendor`.
 
 ## Repository Structure
 
 ```text
-Justfile          # add / remove / status / vendor recipes
+Justfile          # add / remove / status / vendor (self-contained)
 external.yml      # third-party skill sources (repo + ref + sub-paths)
 external.lock     # resolved upstream commit SHAs (auto-generated)
 scripts/
   vendor.sh       # pulls external.yml sources into external/
 skills/           # self-written skills (published)
   claude-5-best-practice/
-    SKILL.md
-    references/
-      api-runtime.md
-      evidence-notes.md
-      operations.md
-      prompt-patterns.md
-      routing-and-evaluation.md
   gpt-5-6-best-practice/
-    SKILL.md
-    references/
-      evidence-notes.md
-      prompt-patterns.md
   english-swe-daily/
-    SKILL.md
-    references/
-      expressions-bank.md
-  pi-setup/
-    SKILL.md
-    references/
-      config-templates.md
-      troubleshooting.md
-  youtube-toolkit/
-    SKILL.md
-    scripts/
-      install-tools.sh
-      burn-subs.sh
-    references/
-      installation-and-recipes.md
-      translate-and-burn.md
-external/          # vendored third-party skills (git-ignored; just vendor)
-  3rd-dashboarding/
-  3rd-alerting-irm/
-  3rd-grafana-oss/
-  3rd-transitions-dev/
+  …
+external/         # vendored third-party skills (git-ignored; just vendor)
+index.html        # public site
 ```
 
 ## License
 
-Add a license if you plan to distribute this publicly.
+Self-authored skills under `skills/` are intended for public use via this repo
+and `npx skills add`. Third-party code under `external/` is **not** redistributed
+in git — only `external.yml` / `external.lock` are tracked; run `just vendor` to
+fetch upstream under their own licenses.

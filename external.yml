@@ -1,17 +1,17 @@
 # Third-party (external) Agent Skills to vendor in.
 #
 # These are NOT authored here — they are pulled from upstream repos by
-# `just vendor` into ./external/ (git-ignored) and symlinked into the Claude/Codex
-# skill dirs by `just link`, alongside the self-written skills in ./skills/.
+# `just vendor` into ./external/ (git-ignored) and symlinked into Claude / Codex /
+# Grok skill dirs by `just add`, alongside the self-written skills in ./skills/.
 # Only external.yml + external.lock are committed; the vendored copies are not,
-# so this repo stays purely self-written and free of third-party licenses.
+# so this public repo stays purely self-written and free of third-party licenses.
 #
 # Each source: a repo, a ref (branch/tag/commit — pin a tag or SHA for
 # reproducibility), and the sub-paths to pull. The dir basename, prefixed with
 # `3rd-`, becomes the skill name (e.g. dashboarding -> 3rd-dashboarding) so
 # vendored skills are easy to spot apart from the self-written ones in ./skills/.
 # Override the prefix per-source with an optional `prefix:` field (e.g. matt-).
-# Run `just vendor` after editing, then `just link`.
+# Run `just vendor` after editing, then `just add`.
 
 sources:
   - repo: https://github.com/mattpocock/skills

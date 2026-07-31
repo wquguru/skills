@@ -2,15 +2,19 @@
 
 ## Project Structure & Module Organization
 
-This repository is a collection of Agent Skills. Self-authored skills live in `skills/<skill-name>/`, and each skill must include a `SKILL.md`. Optional skill resources belong under the same skill folder, commonly `scripts/`, `references/`, `assets/`, and `agents/openai.yaml`. Third-party vendored skills are declared in `external.yml`, materialized into `external/` under a `3rd-` name prefix (e.g. `3rd-dashboarding`), and pinned in `external.lock`. Site files for the public index live at the repository root (`index.html`, `styles.css`, `assets/`).
+This repository is a **public** collection of Agent Skills (shareable; `npx skills add` / GitHub). Self-authored skills live in `skills/<skill-name>/`, and each skill must include a `SKILL.md`. Optional skill resources belong under the same skill folder, commonly `scripts/`, `references/`, `assets/`, and `agents/openai.yaml`. Third-party vendored skills are declared in `external.yml`, materialized into `external/` under a name prefix (e.g. `3rd-dashboarding`, `matt-grilling`), and pinned in `external.lock`. Site files for the public index live at the repository root (`index.html`, `styles.css`, `assets/`).
+
+This repo must stay **self-contained**: contributors clone it alone and run `just add` / `just vendor` without any private sibling. Do not hard-depend on personal tooling (e.g. a private toolbox checkout).
 
 ## Build, Test, and Development Commands
 
 - `just`: list available recipes.
 - `just vendor`: fetch third-party skills from `external.yml` into `external/` and update `external.lock`.
-- `just add`: symlink all local and vendored skills into `~/.claude/skills` and `~/.codex/skills`.
+- `just add`: symlink all local and vendored skills into `~/.claude/skills`, `~/.codex/skills`, and `~/.grok/skills`.
 - `just remove`: remove only symlinks that point back to this repository.
-- `just status`: show whether each skill is linked in both destinations.
+- `just status`: show whether each skill is linked in all destinations.
+
+`add` never clobbers foreign symlinks or real directories (safe next to other personal installers).
 
 There is no package build step. For a new or edited skill, run the system validator when available:
 
@@ -73,4 +77,4 @@ Pull requests should describe the changed skill, list validation commands run, a
 
 ## Agent-Specific Instructions
 
-When creating or updating a skill, use the `skill-creator` guidance. Do not overwrite user-owned skill directories in `~/.claude/skills` or `~/.codex/skills`; use `just add` and `just remove` so symlinks remain auditable.
+When creating or updating a skill, use the `skill-creator` guidance. Do not overwrite user-owned skill directories in `~/.claude/skills`, `~/.codex/skills`, or `~/.grok/skills`; use this repo's `just add` and `just remove` so symlinks remain auditable.
