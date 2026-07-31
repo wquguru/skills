@@ -1,10 +1,13 @@
-# Skills sync — symlink local skills into Claude Code and Codex skill dirs
+# Skills sync — public monorepo installer (self-contained).
+# Symlink local skills into Claude Code / Codex / Grok skill dirs.
+# Does NOT depend on any private sibling repo.
 
 skills_dir   := justfile_directory() / "skills"
 external_dir := justfile_directory() / "external"
 home         := env_var('HOME')
 claude_dir   := home / ".claude" / "skills"
 codex_dir    := home / ".codex" / "skills"
+grok_dir     := home / ".grok" / "skills"
 
 # Show available recipes
 default:
@@ -15,21 +18,27 @@ default:
 vendor:
     @scripts/vendor.sh
 
-# Symlink every skill in ./skills into ~/.claude/skills and ~/.codex/skills
+# Symlink every skill in ./skills and ./external into agent skill dirs
 add:
     #!/usr/bin/env bash
     set -euo pipefail
-    for dest in "{{claude_dir}}" "{{codex_dir}}"; do
+    for dest in "{{claude_dir}}" "{{codex_dir}}" "{{grok_dir}}"; do
         mkdir -p "$dest"
         for src in "{{skills_dir}}"/*/ "{{external_dir}}"/*/; do
             [ -d "$src" ] || continue
             src="${src%/}"
             name="$(basename "$src")"
+            # Require SKILL.md for skill dirs
+            if [ ! -f "$src/SKILL.md" ]; then
+                echo "  warn    $name (no SKILL.md), skip"
+                continue
+            fi
             target="$dest/$name"
             if [ -L "$target" ]; then
                 if [ "$(readlink "$target")" = "$src" ]; then
                     echo "  ok      $target"
                 else
+                    # Public installer: never steal links owned by another tree.
                     echo "  skip    $target -> $(readlink "$target") (foreign symlink)"
                 fi
                 continue
@@ -47,7 +56,7 @@ add:
 remove:
     #!/usr/bin/env bash
     set -euo pipefail
-    for dest in "{{claude_dir}}" "{{codex_dir}}"; do
+    for dest in "{{claude_dir}}" "{{codex_dir}}" "{{grok_dir}}"; do
         for src in "{{skills_dir}}"/*/ "{{external_dir}}"/*/; do
             [ -d "$src" ] || continue
             src="${src%/}"
@@ -60,11 +69,11 @@ remove:
         done
     done
 
-# Show install status for each skill in both destinations
+# Show install status for each skill in all destinations
 status:
     #!/usr/bin/env bash
     set -euo pipefail
-    for dest in "{{claude_dir}}" "{{codex_dir}}"; do
+    for dest in "{{claude_dir}}" "{{codex_dir}}" "{{grok_dir}}"; do
         echo "$dest:"
         for src in "{{skills_dir}}"/*/ "{{external_dir}}"/*/; do
             [ -d "$src" ] || continue

@@ -6,13 +6,13 @@
     <title>Agent Skills Registry</title>
     <meta
       name="description"
-      content="A growing registry of first-party and third-party Agent Skills for Codex, Claude Code, automation, observability, media workflows, and developer operations."
+      content="A growing registry of first-party and third-party Agent Skills for Claude Code, Codex, and Grok — automation, observability, media workflows, and developer operations."
     />
     <link rel="icon" href="assets/skill-icon.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/fonts/TikTokSans.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="assets/fonts/GeistMono[wght].ttf" as="font" type="font/ttf" crossorigin />
     <!-- Bump ?v= whenever styles.css / script.js change so returning visitors bypass the 10-min Pages cache. -->
-    <link rel="stylesheet" href="styles.css?v=20260710" />
+    <link rel="stylesheet" href="styles.css?v=20260731" />
   </head>
   <body>
     <div class="grid-overlay" aria-hidden="true"></div>
@@ -36,12 +36,12 @@
     <main id="top">
       <section class="hero section-grid" aria-labelledby="hero-title">
         <div class="hero-meta">
-          <p class="role">Codex &<br />Claude Code</p>
+          <p class="role">Claude · Codex<br />&amp; Grok</p>
           <p class="care" data-i18n="hero.care">Local playbooks.<br />Pinned extensions.</p>
           <p class="intro" data-i18n="hero.intro">
-            A personal registry for practical agent work: self-authored skills,
-            audited third-party modules, and the install loop that keeps both
-            agent homes in sync.
+            A public registry for practical agent work: self-authored skills,
+            audited third-party modules, and a self-contained install loop that
+            keeps Claude, Codex, and Grok skill homes in sync.
           </p>
         </div>
 
@@ -65,19 +65,19 @@ just status</code></pre>
 
       <section class="stats" aria-label="Skill inventory">
         <article>
-          <span class="stat-value">16</span>
+          <span class="stat-value">21</span>
           <span class="stat-label" data-i18n="stats.local">skills available locally</span>
         </article>
         <article>
-          <span class="stat-value">11</span>
+          <span class="stat-value">12</span>
           <span class="stat-label" data-i18n="stats.self">self-authored skills in skills/</span>
         </article>
         <article>
-          <span class="stat-value">5</span>
+          <span class="stat-value">9</span>
           <span class="stat-label" data-i18n="stats.vendored">vendored skills from external.yml</span>
         </article>
         <article>
-          <span class="stat-value">2</span>
+          <span class="stat-value">3</span>
           <span class="stat-label" data-i18n="stats.homes">agent homes linked by just add</span>
         </article>
       </section>
@@ -112,8 +112,9 @@ just status</code></pre>
             <h3 data-i18n="src.third.title">Pinned and vendored</h3>
             <p data-i18n="src.third.p">
               Skills declared in <code>external.yml</code> are fetched into
-              <code>external/</code>, renamed with a <code>3rd-</code> prefix,
-              and locked to upstream commits in <code>external.lock</code>.
+              <code>external/</code>, renamed with a prefix (default
+              <code>3rd-</code>, e.g. <code>matt-</code>), and locked to upstream
+              commits in <code>external.lock</code>.
             </p>
           </article>
         </div>
@@ -279,6 +280,22 @@ just status</code></pre>
 
           <article class="skill-card">
             <div class="skill-topline">
+              <span class="skill-type">Agent ops</span>
+              <span class="skill-path">skills/</span>
+            </div>
+            <h3><a class="skill-link" href="https://github.com/wquguru/skills/blob/main/skills/pi-sub-agent/SKILL.md">pi-sub-agent</a></h3>
+            <p data-i18n="skill.pi-sub-agent">
+              Delegates coding execution to Pi + cheap ZenMux models while the
+              lead agent plans, drives, verifies, and adjudicates failures.
+            </p>
+            <div class="copy-line">
+              <code>npx skills add https://github.com/wquguru/skills --skill pi-sub-agent</code>
+              <button class="copy-button" type="button" data-copy="npx skills add https://github.com/wquguru/skills --skill pi-sub-agent">COPY</button>
+            </div>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-topline">
               <span class="skill-type">Skill sourcing</span>
               <span class="skill-path">skills/</span>
             </div>
@@ -401,6 +418,70 @@ just status</code></pre>
               <button class="copy-button" type="button" data-copy="just vendor &amp;&amp; just add">COPY</button>
             </div>
           </article>
+
+          <article class="skill-card third-party">
+            <div class="skill-topline">
+              <span class="skill-type">Planning</span>
+              <span class="skill-path">external/</span>
+            </div>
+            <h3><a class="skill-link" href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me">matt-grill-me</a></h3>
+            <p data-i18n="skill.matt-grill-me">
+              Runs a relentless interview to sharpen a plan or design before
+              implementation (depends on <code>matt-grilling</code>).
+            </p>
+            <div class="copy-line">
+              <code>just vendor &amp;&amp; just add</code>
+              <button class="copy-button" type="button" data-copy="just vendor &amp;&amp; just add">COPY</button>
+            </div>
+          </article>
+
+          <article class="skill-card third-party">
+            <div class="skill-topline">
+              <span class="skill-type">Planning</span>
+              <span class="skill-path">external/</span>
+            </div>
+            <h3><a class="skill-link" href="https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs">matt-grill-with-docs</a></h3>
+            <p data-i18n="skill.matt-grill-with-docs">
+              Same grilling loop, also producing ADRs and a glossary as you go
+              (depends on <code>matt-grilling</code> and <code>matt-domain-modeling</code>).
+            </p>
+            <div class="copy-line">
+              <code>just vendor &amp;&amp; just add</code>
+              <button class="copy-button" type="button" data-copy="just vendor &amp;&amp; just add">COPY</button>
+            </div>
+          </article>
+
+          <article class="skill-card third-party">
+            <div class="skill-topline">
+              <span class="skill-type">Planning</span>
+              <span class="skill-path">external/</span>
+            </div>
+            <h3><a class="skill-link" href="https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling">matt-grilling</a></h3>
+            <p data-i18n="skill.matt-grilling">
+              Grills the user one question at a time about a plan, decision, or
+              idea until shared understanding is reached.
+            </p>
+            <div class="copy-line">
+              <code>just vendor &amp;&amp; just add</code>
+              <button class="copy-button" type="button" data-copy="just vendor &amp;&amp; just add">COPY</button>
+            </div>
+          </article>
+
+          <article class="skill-card third-party">
+            <div class="skill-topline">
+              <span class="skill-type">Domain model</span>
+              <span class="skill-path">external/</span>
+            </div>
+            <h3><a class="skill-link" href="https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling">matt-domain-modeling</a></h3>
+            <p data-i18n="skill.matt-domain-modeling">
+              Builds and sharpens a project domain model: ubiquitous language,
+              glossary, and architectural decision records.
+            </p>
+            <div class="copy-line">
+              <code>just vendor &amp;&amp; just add</code>
+              <button class="copy-button" type="button" data-copy="just vendor &amp;&amp; just add">COPY</button>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -480,6 +561,6 @@ just add</code></pre>
       <span class="progress-shell"><span id="progress-bar"></span></span>
     </div>
 
-    <script src="script.js?v=20260710" defer></script>
+    <script src="script.js?v=20260731" defer></script>
   </body>
 </html>

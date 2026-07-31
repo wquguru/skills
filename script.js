@@ -69,7 +69,7 @@ const I18N_ZH = {
   "nav.install": "安装",
   "hero.care": "本地作业手册。<br />锁定的扩展。",
   "hero.intro":
-    "一个面向实际 agent 工作的个人注册表：自研技能、经过审计的第三方模块，以及让两个 agent 目录保持同步的安装闭环。",
+    "一个面向实际 agent 工作的公开注册表：自研技能、经过审计的第三方模块，以及让 Claude、Codex 与 Grok 技能目录保持同步的自包含安装闭环。",
   "hero.t1": "Agent 技能",
   "hero.t2": "为真实工作",
   "hero.t3": "而生。",
@@ -89,7 +89,7 @@ const I18N_ZH = {
   "src.third.kicker": "第三方",
   "src.third.title": "锁定并内置",
   "src.third.p":
-    "在 <code>external.yml</code> 中声明的技能会被拉取到 <code>external/</code>，加上 <code>3rd-</code> 前缀重命名，并在 <code>external.lock</code> 中锁定上游 commit。",
+    "在 <code>external.yml</code> 中声明的技能会被拉取到 <code>external/</code>，加上前缀重命名（默认 <code>3rd-</code>，也可如 <code>matt-</code>），并在 <code>external.lock</code> 中锁定上游 commit。",
   "fp.eyebrow": "本地操作偏好",
   "fp.title": "自研技能",
   "fp.p": "这些技能沉淀了个人工作流、来之不易的配置经验和自动化习惯，让 agent 可以稳定复现。",
@@ -111,6 +111,8 @@ const I18N_ZH = {
     "审计 Linux 与 Docker 的 CPU 压力、负载、I/O 等待、热点容器和缓慢仪表盘，并给出安全的处置选项。",
   "skill.pi-setup":
     "为 Pi Agent 配置 DeepSeek、Ring、ZenMux、模型设置与精选扩展，并规避已知配置坑。",
+  "skill.pi-sub-agent":
+    "把写码类执行委派给 Pi + ZenMux 上的便宜模型；主导 agent 负责规划、驱动、验收与失败裁决。",
   "skill.skills-finder":
     "搜索 skills.sh，并在采纳或安装任何第三方技能之前先通过安全审计把关。",
   "skill.youtube-toolkit":
@@ -128,6 +130,14 @@ const I18N_ZH = {
     "为 Grafana OSS 配置数据源、仪表盘、角色、服务账号、插件、注释与健康检查验证。",
   "skill.3rd-transitions-dev":
     "提供可移植的 CSS 过渡配方：模态框、下拉菜单、面板展开、文本切换、成功勾选与错误反馈。",
+  "skill.matt-grill-me":
+    "用一轮不间断的追问打磨方案或设计，再开始实现（依赖 <code>matt-grilling</code>）。",
+  "skill.matt-grill-with-docs":
+    "同样的追问循环，边问边产出 ADR 与术语表（依赖 <code>matt-grilling</code> 与 <code>matt-domain-modeling</code>）。",
+  "skill.matt-grilling":
+    "一次只问一个问题，穷尽方案、决策或想法的各个分支，直到达成共同理解。",
+  "skill.matt-domain-modeling":
+    "构建并打磨项目领域模型：统一语言、术语表与架构决策记录（ADR）。",
   "install.eyebrow": "安装与维护",
   "install.title": "本地链接一切，只把该发布的推到上游。",
   "install.single.h": "使用一个自研技能",

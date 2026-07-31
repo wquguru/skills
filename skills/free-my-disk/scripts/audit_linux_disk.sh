@@ -62,10 +62,10 @@ if [ "${PROJECT_SCAN:-0}" = "1" ]; then
   section "Common user and project roots"
   safe_du \
     "$HOME/Downloads" \
-    "$HOME/workshop" \
-    "$HOME/Workshop" \
     "$HOME/projects" \
+    "$HOME/code" \
     "$HOME/src" \
+    "$HOME/work" \
     /opt \
     /srv
 else

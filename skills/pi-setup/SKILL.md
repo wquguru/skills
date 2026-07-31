@@ -31,7 +31,7 @@ ls -la ~/.pi/agent/ 2>/dev/null                # 现有配置文件
 cat ~/.pi/agent/settings.json 2>/dev/null      # 现有 settings（packages/默认模型）
 cat ~/.pi/agent/models.json 2>/dev/null        # 现有自定义 provider
 echo $SHELL                                    # 用户默认 shell
-ls -la ~/.gemini-zenmux* ~/.zenmux 2>/dev/null # ZenMux 密钥文件候选
+ls -la ~/.zenmux ~/.config/zenmux 2>/dev/null  # ZenMux 密钥文件候选
 ```
 
 把"已装/未装、哪些配置已存在、默认 shell、ZenMux 密钥文件是否存在"整理给用户，再继续。
@@ -48,18 +48,18 @@ printenv ZENMUX_API_KEY   >/dev/null && echo "ZENMUX_API_KEY: in live env"
 
 # b) 独立密钥文件
 [ -f ~/.deepseek ] && grep -l DEEPSEEK_API_KEY ~/.deepseek 2>/dev/null
-for f in ~/.zenmux ~/.gemini-zenmux ~/.gemini-zenmux-new ~/.gemini-zenmux-key; do
+for f in ~/.zenmux ~/.config/zenmux/key ~/.config/zenmux/api_key; do
   [ -f "$f" ] && grep -lE '^(ZENMUX_)?API_KEY=' "$f" 2>/dev/null
 done
 
 # c) 扫所有常见 shell 启动文件 + 是否带 export
-for f in ~/.zshrc ~/.zshenv ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile ~/.config/fish/config.fish ~/.deepseek ~/.zenmux ~/.gemini-zenmux*; do
+for f in ~/.zshrc ~/.zshenv ~/.zprofile ~/.bashrc ~/.bash_profile ~/.profile ~/.config/fish/config.fish ~/.deepseek ~/.zenmux; do
   [ -f "$f" ] && grep -nE 'DEEPSEEK_API_KEY|LING_API_KEY|ZENMUX_API_KEY|^API_KEY=' "$f" 2>/dev/null | sed "s|^|$f:|"
 done
 ```
 
 ZenMux 密钥文件的常见两种格式：
-- `~/.zenmux` / `~/.gemini-zenmux-new` 等独立文件，内含 `API_KEY=sk-...` 或 `ZENMUX_API_KEY=sk-...`
+- `~/.zenmux`（或 `~/.config/zenmux/key`）独立文件，内含 `API_KEY=sk-...` 或 `ZENMUX_API_KEY=sk-...`
 - 环境变量 `ZENMUX_API_KEY` 在 shell rc 里 export
 
 按检测结果分情况提醒（写进最终报告）：
@@ -132,7 +132,7 @@ pi -p "say hi" 2>&1 | grep -i conflict   # 无输出 = 快捷键冲突已解
 若 Q1 选了 ZenMux Gemini，额外用 curl 验一次端点（避开 Pi 自身的扩展加载干扰）：
 
 ```bash
-KEY=$(awk -F= '/^(ZENMUX_)?API_KEY=/{print $2; exit}' ~/.gemini-zenmux-new 2>/dev/null \
+KEY=$(awk -F= '/^(ZENMUX_)?API_KEY=/{print $2; exit}' ~/.zenmux 2>/dev/null \
        || printenv ZENMUX_API_KEY)
 curl -s -X POST https://zenmux.ai/api/v1/chat/completions \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \

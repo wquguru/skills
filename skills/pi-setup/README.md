@@ -5,7 +5,7 @@
 ## 特性
 
 - **检测优先**：先探测 pi 是否已装、配置是否存在、密钥在哪，再动作；不盲目覆盖。
-- **环境变量智能检测**：不假设 `~/.zshrc`——扫 live env、独立密钥文件（含 `~/.gemini-zenmux-new` / `~/.zenmux` 等 ZenMux 候选）、所有常见 shell rc，按实际情况和是否 `export` 给针对性提醒。
+- **环境变量智能检测**：不假设 `~/.zshrc`——扫 live env、独立密钥文件（含 `~/.zenmux` / `~/.config/zenmux/key` 等 ZenMux 候选）、所有常见 shell rc，按实际情况和是否 `export` 给针对性提醒。
 - **AskUserQuestion 交互确认**：启用哪些模型（4 选项 multiSelect：DeepSeek pro / DeepSeek flash / Ring / ZenMux 套件（Gemini 付费+限免 + Ling-3.0-flash））、默认模型、默认 thinking 档、扩展集。
 - **密钥不落明文**：pi 配置只放 `!shell命令` 惰性读取，密钥留在用户原文件。
 - **内置 10 坑修复**：developer 角色 400、xhigh 隐藏、ctx/maxTokens 截断、快捷键冲突、Gemini 重 reasoning + Pi 计数器认知坑、自定义 provider 裸变量名 apiKey 403、ZenMux 偶发死挂等。
@@ -31,7 +31,7 @@ pi-setup/
 - Node.js / npm（装 pi 用）
 - DeepSeek key（在 `~/.deepseek` 或环境变量）
 - Ant-Ling/Ling key（`LING_API_KEY`，在某 shell rc 或环境变量）—— 仅启用 Ring 时需要
-- ZenMux key（`ZENMUX_API_KEY` 或 `~/.gemini-zenmux-new` 等独立文件，含 `API_KEY=sk-...`）—— 仅启用 ZenMux 时需要
+- ZenMux key（`ZENMUX_API_KEY` 或 `~/.zenmux` 等独立文件，含 `API_KEY=sk-...`）—— 仅启用 ZenMux 时需要
 
 ## 维护
 

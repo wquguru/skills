@@ -24,7 +24,7 @@ For macOS, run the bundled read-only script first when possible:
 bash scripts/audit_macos_disk.sh
 ```
 
-Use `PROJECT_SCAN=1 bash scripts/audit_macos_disk.sh` to include common project roots such as `~/Workshop` and `~/qb`. Use `FULL_SCAN=1 bash scripts/audit_macos_disk.sh` only when the user wants a deeper scan and the disk has enough free space for a slower traversal.
+Use `PROJECT_SCAN=1 bash scripts/audit_macos_disk.sh` to include common project roots such as `~/projects`, `~/code`, `~/src`, and `~/work`. Use `FULL_SCAN=1 bash scripts/audit_macos_disk.sh` only when the user wants a deeper scan and the disk has enough free space for a slower traversal.
 
 For Ubuntu/Linux, run the bundled read-only script first when possible:
 
@@ -32,7 +32,7 @@ For Ubuntu/Linux, run the bundled read-only script first when possible:
 bash scripts/audit_linux_disk.sh
 ```
 
-Use `PROJECT_SCAN=1 bash scripts/audit_linux_disk.sh` to include common user and project roots such as `~/workshop`, `~/Workshop`, `~/projects`, and `/opt`. Use `FULL_SCAN=1 bash scripts/audit_linux_disk.sh` only when the user wants a deeper scan.
+Use `PROJECT_SCAN=1 bash scripts/audit_linux_disk.sh` to include common user and project roots such as `~/projects`, `~/code`, `~/src`, `~/work`, and `/opt`. Use `FULL_SCAN=1 bash scripts/audit_linux_disk.sh` only when the user wants a deeper scan.
 
 For a remote host, replace `my-server` with the actual hostname or SSH config alias, then copy or stream the script over SSH:
 

@@ -35,7 +35,7 @@ Prefer a named Grafana folder when permissions are known to be handled. For prov
 
 Safe folder checklist:
 
-- `provisioning/dashboards/default.yaml` uses the intended folder, for example `folder: Trader`.
+- `provisioning/dashboards/default.yaml` uses the intended folder, for example `folder: Production`.
 - Startup or deployment code grants Viewer read on every provisioned folder and dashboard when Grafana state is ephemeral.
 - `/api/folders` shows the folder.
 - `/api/search?type=dash-db&tag=<base-tag>` shows every dashboard with the expected `folderTitle`.
@@ -43,16 +43,16 @@ Safe folder checklist:
 
 Use one stable base tag for dashboard links and discovery, then add semantic tags. Keep tags low-cardinality and queryable.
 
-Recommended tag shape — one stable base tag (the service slug) plus semantic axes. The values below are an illustrative set from a trading app; substitute your own facets:
+Recommended tag shape — one stable base tag (the service slug) plus semantic axes. The values below are an illustrative set; substitute your own facets:
 
 ```text
-<service>                     # stable base tag, e.g. `trader`
-area:<facet>                  # e.g. area:overview | area:trading | area:risk | area:infra
+<service>                     # stable base tag, e.g. `myservice`
+area:<facet>                  # e.g. area:overview | area:app | area:risk | area:infra
 audience:<role>               # e.g. audience:operator | audience:oncall
-plane:<data-plane>            # e.g. plane:prometheus | plane:trade | plane:host
+plane:<data-plane>            # e.g. plane:prometheus | plane:app | plane:host
 ```
 
-Keep dashboard dropdown links on the stable base tag (the service slug, e.g. `trader`) so adding semantic tags does not break navigation.
+Keep dashboard dropdown links on the stable base tag (the service slug, e.g. `myservice`) so adding semantic tags does not break navigation.
 
 ## Variables And Filters
 
@@ -76,7 +76,7 @@ For high-level fleet dashboards, defaulting `instance` to All is good only if ev
 
 ## Flux And Dimension Rules
 
-For Telegraf `metric_version = 2`, Prometheus metrics land as measurement `prometheus`, with the metric name as `_field` and each Prometheus label as a tag (the field name below, `<metric_name>`, is e.g. a trading app's `trader_total_value_usdt`):
+For Telegraf `metric_version = 2`, Prometheus metrics land as measurement `prometheus`, with the metric name as `_field` and each Prometheus label as a tag (the field name below, `<metric_name>`, is e.g. `app_total_value_usd`):
 
 ```flux
 from(bucket: v.defaultBucket)
@@ -245,10 +245,10 @@ To make ONE panel span both tiers, `union()` raw + downsampled:
 ```flux
 src = (b) => from(bucket: b)
   |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
-  |> filter(fn: (r) => r._measurement == "carry_pair")
-  |> filter(fn: (r) => r._field == "mid_basis_bps")
-  |> filter(fn: (r) => r["asset"] == "${asset}")    // ALL predicates go IN HERE
-union(tables: [src(b: v.defaultBucket), src(b: "carrywatch_1y")])
+  |> filter(fn: (r) => r._measurement == "app_metric")
+  |> filter(fn: (r) => r._field == "spread_bps")
+  |> filter(fn: (r) => r["symbol"] == "${symbol}")  // ALL predicates go IN HERE
+union(tables: [src(b: v.defaultBucket), src(b: "metrics_1y")])
   |> group(columns: ["venue"])
   |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
 ```
@@ -296,7 +296,7 @@ Stat and gauge panels:
 
 - Set `fieldConfig.defaults.displayName` to a short value, often `${__field.labels.instance}` for per-instance cards.
 - Query with backend `last()` when the panel only needs the current value.
-- Do not allow raw names like `trader_total_pnl_usdt {environment="...", url="..."}` to render in compact cards.
+- Do not allow raw names like `app_total_pnl_usd {environment="...", url="..."}` to render in compact cards.
 - Titles truncate at narrow widths: a `w: 3` card (8 per 24-col row) clips anything past ~10 chars into "Provider Brea…". Shorten the title or widen to `w: 4` (6 per row) — trimming redundant cards often buys the width. Redundant here means a card that just restates a series already broken out in a trend panel's table legend (per-token-class counts, etc.); drop those from the summary and keep the operating-question cards.
 - A green-only threshold (single `green` step at `null`) paints every value green, so an error count, a slow p95, or a deep queue reads as healthy. Give the operational cards honest bands: error/unpriced counts `yellow` at `≥1`; queue depth and oldest-age `yellow`/`red` at real thresholds; latency `yellow`/`red` in ms; higher-is-better gauges (coverage) inverted — `red` base, `yellow`, then `green`.
 
