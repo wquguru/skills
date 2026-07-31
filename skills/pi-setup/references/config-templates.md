@@ -71,7 +71,7 @@ ZenMux 是 OpenAI 兼容的多模型聚合层，一个 key 同时接 Google / An
     "zenmux": {
       "baseUrl": "https://zenmux.ai/api/v1",
       "api": "openai-completions",
-      "apiKey": "!awk -F= '/^(ZENMUX_)?API_KEY=/{gsub(/[\"'\\''[:space:]]/, \"\", $2); print $2; exit}' ~/.gemini-zenmux-new",
+      "apiKey": "!awk -F= '/^(ZENMUX_)?API_KEY=/{gsub(/[\"'\\''[:space:]]/, \"\", $2); print $2; exit}' ~/.zenmux",
       "authHeader": true,
       "compat": {
         "supportsDeveloperRole": false
@@ -136,7 +136,7 @@ Ling-3.0-flash 条目的要点（2026-07 实测，ZenMux catalog `GET /api/v1/mo
 - 124B MoE / 5.1B active，便宜量大，适合当"廉价执行模型"（配合 pi-sub-agent skill 做委派执行）
 
 `apiKey` 字段适配密钥位置：
-- 密钥在 `~/.gemini-zenmux-new` / `~/.zenmux` 等独立文件（`API_KEY=` 或 `ZENMUX_API_KEY=` 开头）→ 上面模板的 `!awk` 形式，文件路径按检测到的替换
+- 密钥在 `~/.zenmux` / `~/.config/zenmux/key` 等独立文件（`API_KEY=` 或 `ZENMUX_API_KEY=` 开头）→ 上面模板的 `!awk` 形式，文件路径按检测到的替换
 - 密钥在 live env → **优先用 `!shell` 惰性读形式**：`"!zsh -ic 'printenv ZENMUX_API_KEY' 2>/dev/null | tail -1"`。文档宣称的裸变量名简化形式 `"apiKey": "ZENMUX_API_KEY"` 在自定义 provider 上实测会 `403 access_denied`（坑 9，pi 0.81.1 复现），不要用
 - 密钥在 shell rc 但未 export → `"!zsh -ic 'echo $ZENMUX_API_KEY' 2>/dev/null | tail -1"`（shell 按用户实际 shell 替换）
 

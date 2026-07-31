@@ -108,7 +108,7 @@ for eff in minimal low medium high xhigh; do
 done
 
 # === ZenMux Gemini 3.5 Flash ===
-KEY=$(awk -F= '/^(ZENMUX_)?API_KEY=/{print $2; exit}' ~/.gemini-zenmux-new 2>/dev/null \
+KEY=$(awk -F= '/^(ZENMUX_)?API_KEY=/{print $2; exit}' ~/.zenmux 2>/dev/null \
        || printenv ZENMUX_API_KEY)
 
 # 基础连通（max_tokens 一定要 ≥2048，否则被 reasoning 烧光）

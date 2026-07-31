@@ -24,7 +24,7 @@
 
 - **ZenMux 多模型聚合 provider 支持**。一个 key 同时接 Google / Anthropic / OpenAI / DeepSeek 等。skill 默认配置 Google Gemini 3.5 Flash 付费版 + 限免版（同一 provider 块，方便 Ctrl+L 切换）。
 - **AskUserQuestion Q1 第 4 个选项**：`zenmux/google/gemini-3.5-flash`，选中后同时启用付费 + 限免两个模型，**不占额外问答槽位**（AskUserQuestion 单次最多 4 选项的硬上限下做的妥协设计）。
-- **ZenMux 密钥探测**：扫 `~/.zenmux`、`~/.gemini-zenmux`、`~/.gemini-zenmux-new`、`~/.gemini-zenmux-key` 几个候选独立文件，以及 `ZENMUX_API_KEY` 环境变量，按检测结果生成 `apiKey` 字段（live env / awk 文件 / shell rc 三种形式）。
+- **ZenMux 密钥探测**：扫 `~/.zenmux`、`~/.config/zenmux/key`、`~/.config/zenmux/api_key` 等候选独立文件，以及 `ZENMUX_API_KEY` 环境变量，按检测结果生成 `apiKey` 字段（live env / awk 文件 / shell rc 三种形式）。
 - **§7 验证新增 ZenMux curl 探针**：选了 ZenMux 时自动跑一次端点连通测试，验 key 有效性 + reasoning_effort 透传。
 - **references/config-templates.md** 新增"models.json — ZenMux"完整模板，含 4 处不可省略字段（`compat.supportsDeveloperRole: false` / `thinkingLevelMap` 含 `xhigh: high` / `maxTokens: 65536` / `contextWindow: 1048576`）的解释。
 - **references/troubleshooting.md** 新增 **坑 8**：Gemini 3.5 Flash 默认重 reasoning（`max_tokens` 给小直接 `finish_reason:length`、`content:""`）+ 认知坑（Pi footer 的 `R` 是 **cacheRead** 不是 reasoning_tokens，核对成本时不要乘 output 单价）。

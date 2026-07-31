@@ -43,8 +43,10 @@ if [ "${PROJECT_SCAN:-0}" = "1" ]; then
     "$HOME/Movies" \
     "$HOME/Music" \
     "$HOME/Pictures" \
-    "$HOME/Workshop" \
-    "$HOME/qb"
+    "$HOME/projects" \
+    "$HOME/code" \
+    "$HOME/src" \
+    "$HOME/work"
 else
   section "Skipped project roots"
   echo "Set PROJECT_SCAN=1 to size common user and project roots."

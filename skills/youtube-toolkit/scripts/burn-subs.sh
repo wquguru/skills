@@ -13,7 +13,7 @@
 #                [-f "Font Name"] [--size N] [--pos tr|tl|br|bl] [--crf N]
 #
 # Examples:
-#   burn-subs.sh -i in.webm -s in.zh.srt -w "@wquguru 翻译" -o out_zh.mp4
+#   burn-subs.sh -i in.webm -s in.zh.srt -w "@handle 翻译" -o out_zh.mp4
 #   burn-subs.sh -i in.mp4  -s in.ass    --pos br --size 18
 #
 set -euo pipefail

@@ -34,7 +34,7 @@ Notification delivery (Telegram, but the lesson generalizes):
   `group chat was upgraded to a supergroup chat`; the new `-100…` id is in the
   error's `parameters.migrate_to_chat_id`. Do NOT guess the new id by string
   transform (`-100`+old-digits is a myth — Telegram allocates the supergroup id
-  independently; a real migration went `-5273195481` → `-1004319761133`). Read the
+  independently; e.g. a migration might go `-123456789` → `-1009876543210`). Read the
   authoritative id from the Bot API `getUpdates` (look for `migrate_to_chat_id`,
   or the new `chat.id` of type `supergroup`).
   Fix it in EVERY store that holds the chat_id — the same group usually feeds the
@@ -88,7 +88,7 @@ Notification message templates (body composition, not just delivery):
   color-less.
 - **The resolved-only path needs its own context header.** If the env/instance header is
   rendered inside `{{ if gt (len .Alerts.Firing) 0 }}`, a message that contains ONLY resolved
-  alerts prints no env/instance — a silent context gap (which trader resolved?). Add the same
+  alerts prints no env/instance — a silent context gap (which instance resolved?). Add the same
   `{{ with .CommonLabels.<label> }}…{{ end }}` segment to the `🟢 Resolved` subheader too.
 
 Verify alerting against the live system, not file diffs:
