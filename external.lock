@@ -3,7 +3,7 @@
 
 https://github.com/mattpocock/skills
   ref: main
-  commit: ed37663cc5fbef691ddfecd080dff42f7e7e350d
+  commit: 2ab958093e83e0ec752e6c1c5932da465bf23e0c
   skill: matt-grill-me
   skill: matt-grill-with-docs
   skill: matt-grilling
@@ -11,7 +11,7 @@ https://github.com/mattpocock/skills
 
 https://github.com/grafana/skills
   ref: main
-  commit: 33ee7c5d71ede30be08c2e2e5c519cd148fe46ee
+  commit: 80bb2938892c71f27360c936e68a27fa018e086f
   skill: 3rd-dashboarding
   skill: 3rd-alerting-irm
   skill: 3rd-grafana-oss
@@ -23,5 +23,5 @@ https://github.com/jakubantalik/transitions-dev
 
 https://github.com/vercel-labs/agent-browser
   ref: main
-  commit: 3cc7022271235694b5b5ce8aaea8bbfaa66e8cd5
+  commit: da1237e2543de87119cfd48cb48284402bd4dc40
   skill: 3rd-agent-browser
