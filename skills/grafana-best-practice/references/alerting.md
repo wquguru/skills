@@ -22,6 +22,17 @@ datasources don't hit this.)
 - `noDataState: Alerting` only where silence == failure (liveness / "down"
   rules, where a stopped scrape IS the signal); everything else `OK` so an empty
   query never phantom-pages.
+- The cost of that default: on an `OK` rule, a query that BREAKS returns nothing
+  and the rule then never fires, never errors, and never shows NoData — it is
+  indistinguishable from "all clear", permanently. Any schema change under such a
+  rule (a tag demoted to a field, a renamed measurement/field, a pivot added) must
+  be verified by running the new query against the live datasource and seeing it
+  return a real matching row BEFORE shipping. `health: ok` in the rules API only
+  means the query executed, not that it can still match anything. When the
+  condition is rare in normal operation (a watch/opportunity state that is often
+  legitimately empty), test with the filter loosened to a common value — if
+  `status == "OK"` returns rows and `status == "CARRY_WATCH"` returns none, the
+  query is sound and the emptiness is real.
 
 Notification delivery (Telegram, but the lesson generalizes):
 
