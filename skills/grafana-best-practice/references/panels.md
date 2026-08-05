@@ -68,8 +68,9 @@ Time series panels:
 - Use tooltip sorting consistent with legend sorting.
 - Do not plot two different units on one axis. A panel that mixes seconds (oldest-queue-age ~1000s) with a count (queue depth ~10), or percent (coverage 0–100) with a backlog count, scales to the larger unit and flattens the smaller series to the zero line. Give the secondary metric its own right axis via a field override — match it (`byRegexp` on the friendly series name, since Flux gives no `legendFormat`) and set `custom.axisPlacement: right` plus the correct `unit`/`min`/`max`. Rename the raw `_field` (`queues_enrichOldestAgeS`) to a friendly, matchable label first.
 
-Bar charts:
+Bar charts and bar gauges:
 
+- One frame per group-key value renders in the order the DATASOURCE returns them — lexical for InfluxDB — and a multi-frame bargauge has no panel-level sort to fix it. Measured: a funnel keyed by a `stage` tag drew `discovered / model_positive / priced / quoter_verified / real_depth / state_readable`, i.e. alphabetical, which is unreadable as a funnel and looks like a legitimate ordering rather than a bug. Either number the labels in the query (`"1 discovered"`, `"2 state readable"`, …, which also puts the intended order on screen), or collapse to a single frame and use the panel's own sort. If the values are monotone by construction, a table legend with `sortBy: "Last *"` recovers the order for free.
 - Sort by `_value`.
 - For loss/PnL attribution, sort ascending to put the worst contributors first.
 - For counts, volume, holding time, or pressure, sort descending.
@@ -78,6 +79,17 @@ Bar charts:
 Table panels:
 
 - NEVER set `fieldConfig.defaults.displayName` on a table — it overrides EVERY column's header to that one string (so Venue / Asset / Status all render as e.g. "funding APR"). Rename columns in the `organize` transform's `renameByName`; color/format per column via field overrides matched `byName` on the renamed value.
+- NEVER set a field-wide `fieldConfig.defaults.unit` on a table either. Same disease, worse symptom: `displayName` only mislabels, a stray `unit` **changes the value**. It reaches the string columns, and `getDisplayProcessor` protects a string ONLY when no unit is set at all:
+
+```ts
+} else if (!unit && field.type === FieldType.string) {
+  unit = 'string';        // the branch a field-wide unit skips
+  isAssumedText = true;
+}
+```
+
+  Otherwise it calls `anyToNumber(value)` → `Number(value)`, and JS parses a `0x` prefix as a HEX LITERAL. Measured (2026-08): a pool-address column under `"unit": "short"` rendered `2.84027890695473e+22 Sept` — that is `Number("0x04f9a0073F439000C21B62ea2620b836901b845C")` = 2.84e46, divided by 1e24 because `short`'s scale tops out at its last suffix `Sept` and dumps the remainder as an exponent. Every digit on screen was the address. The datasource, the field type (`string`) and the deployed JSON were all correct throughout. Leave `defaults` empty and set every unit per column via `byName` overrides. Address, hash, id and symbol columns are the ones that bite; `byName` matches `field.name` as well as the display name, so overrides still work after an `organize` rename.
+- A table whose query returns MULTIPLE FRAMES silently shows one of them. Grafana does not merge them, and per the Table docs the dataset dropdown "is only available when you're editing the panel" — so a *viewer* sees a subset with nothing indicating the rest exist. Worse, Flux `sort()`/`limit()` run per table, so `sort(...) |> limit(n: 50)` becomes a per-frame top 50, not a global one. Measured: a `filter |> pivot(rowKey: ["_time"]) |> sort |> limit` over a tagged measurement returned **64 frames**; `group()` before the pivot with the tags in the rowKey returned **1 frame of 50 globally-sorted rows**. Always confirm the frame count before believing a table.
 - Flux: `pivot(rowKey: [...], columnKey: ["_field"], valueColumn: "_value")` turns fields into columns, then `organize` to order + rename.
 - Insert `|> group()` BEFORE `pivot()` when the stream is still grouped **and every pivoted field has the same type** (e.g. straight after `last()`, which keeps one table per tag-set). Pivoting still-grouped tables pivots WITHIN each table, so the rowKey tags (`name`, `kind`, `topic`, …) stay as frame LABELS and Grafana decorates every value column header with them — `avgScore {kind="rss", name="…", topic="…"}` — and the rowKey tags never become their own columns. A single `group()` flattens all tables into one; `pivot` then emits the rowKey tags as real columns and clean field headers. Same trap for a wide detail table: `last() |> group() |> pivot(...)`.
 - EXCEPTION — do NOT `group()` first when the pivot MIXES a string field with numeric ones (the normal shape once a churning tag has been demoted to a string field, see *Tags Versus Fields*). `group()` collapses everything into one table, so the single `_value` column must hold both a string and a float, and pivot dies with `schema collision detected: column "_value" is both of type string and float`. Pivot FIRST (it regroups by the remaining group key and merges the fields into correctly-typed columns), then `group()` after if the panel needs one table:

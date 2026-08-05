@@ -1,6 +1,6 @@
 ---
 name: grafana-best-practice
-description: Review, improve, organize, deploy, and verify Grafana dashboards, provisioned alert rules, and the Telegraf→InfluxDB→Grafana monitoring stack. Use when working on Grafana dashboards, dashboard folders, tags, legends, panel readability, Flux/InfluxDB query correctness or performance, Prometheus/Telegraf dimensions, Telegraf JSON/HTTP scraping, anonymous access, dashboard/alert provisioning, Grafana Docker deployments, high CPU or memory caused by dashboard queries, InfluxDB cardinality and tag-vs-field modelling, provisioned alert rules and Flux alert conditions, contact points and Telegram/notification delivery, or requests like "review this dashboard", "optimize Grafana panels", "why is this dashboard slow / using CPU", "fix legends", "move dashboards into a folder", "add tags", "set up Grafana alerting", "alert won't fire / won't deliver", "fix Telegram alerts", "route alerts to a Telegram topic/thread (message_thread_id)", "bump/upgrade the Grafana version", "deploy and verify dashboards", "InfluxDB is OOM-killed / restart-looping / won't start", "series cardinality explosion", "should this be a tag or a field", or "Grafana best practices".
+description: Review, improve, organize, deploy, and verify Grafana dashboards, provisioned alert rules, and the Telegraf→InfluxDB→Grafana monitoring stack. Use when working on Grafana dashboards, folders, tags, legends, panel readability, Flux/InfluxDB query correctness or performance, Telegraf JSON/HTTP scraping, anonymous access, dashboard/alert provisioning, Grafana Docker deployments, high CPU or memory from dashboard queries, InfluxDB cardinality and tag-vs-field modelling, Flux alert conditions, contact points and Telegram delivery, or requests like "review this dashboard", "optimize Grafana panels", "why is this dashboard slow", "fix legends", "move dashboards into a folder", "set up Grafana alerting", "alert won't fire / won't deliver", "fix Telegram alerts", "route alerts to a Telegram topic (message_thread_id)", "bump the Grafana version", "deploy and verify dashboards", "InfluxDB is OOM-killed / restart-looping", "series cardinality explosion", "should this be a tag or a field", or "Grafana best practices".
 ---
 
 # Grafana Best Practice
@@ -29,6 +29,11 @@ Use this skill to make Grafana dashboards readable, correctly aggregated, naviga
 5. Validate queries against the real datasource before deployment when possible.
 6. Deploy through the repository's normal provisioning path.
 7. Verify post-deploy using live Grafana API and datasource query results. Do not rely only on file diffs.
+8. Then verify what the page actually RENDERS, because step 7 cannot. Transformations and the
+   display processor run client-side, so the API answers a different question than "what does
+   the reader see". Open the deployed panel (`/d-solo/<uid>/?panelId=N` isolates one) and read
+   its cells out of the DOM. Do this whenever you touched units, transforms, `displayName`,
+   value mappings, overrides, or anything that returns more than one frame.
 
 ## Hard Rules
 
@@ -59,6 +64,16 @@ points at the file with the worked example.
   datasource.** Filter by measurement, keep the range tight, validate with `count()` first.
 - **Never set `fieldConfig.defaults.displayName` on a table** — it overrides EVERY column
   header. Rename in the `organize` transform. → [panels.md](references/panels.md)
+- **Never set a field-wide `unit` on a table either — it CORRUPTS string columns.** Grafana
+  leaves a string alone only when no unit is set (`getDisplayProcessor`:
+  `else if (!unit && field.type === string) unit = 'string'`). With one set it runs
+  `Number(value)`, and JS parses `0x…` as a HEX LITERAL — an address column rendered
+  `2.84027890695473e+22 Sept`. Set units per column via overrides.
+  → [panels.md](references/panels.md)
+- **`/api/ds/query` CANNOT verify what a panel displays.** Transformations and the display
+  processor both run in the BROWSER, so the API returns pre-transform, pre-format data. Every
+  server-side check can be green while the page is wrong — read the rendered DOM.
+  → [deployment.md](references/deployment.md)
 - **`noDataState: OK` turns a broken query into permanent silence** — never fires, never
   errors, never shows NoData. Verify any schema change under such a rule against live data
   before shipping. → [alerting.md](references/alerting.md)
@@ -206,6 +221,11 @@ When reviewing or finishing work, report evidence, not just intent:
 - First-viewport summary row evidence for operational dashboards: key stat
   cards render, use range-correct semantics, and are not blank when expected
   data exists.
+- **Rendered-cell evidence whenever formatting, transforms or frame count changed** — the
+  actual DOM text of the affected panel, quoted. "The datasource returns the right value" is
+  not evidence that the panel shows it; those are different layers and only the second one is
+  what the reader gets. A before/after pair is best: it is the only thing that distinguishes
+  a fixed panel from one whose bug you never saw.
 - Alert rule health (`/api/.../rules` all `ok`) and a real delivery test, when alerting changed.
 - Container/service health.
 - Any risks intentionally left unchanged.

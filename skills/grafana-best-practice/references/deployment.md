@@ -52,6 +52,42 @@ For each dashboard, fetch the live JSON and confirm:
 
 For each panel target, execute the live query through `/api/ds/query` with representative variables expanded, for example `${instance:regex}` -> `.*`. Treat query errors, HTTP errors, and unexpected long labels as failures.
 
+### `/api/ds/query` does not tell you what the page shows
+
+**Transformations and the display processor run in the BROWSER.** The API returns the frame
+*before* `organize`/`merge`/`joinByField` and *before* units, decimals, value mappings and
+`displayName` are applied. So the whole checklist above can pass while the panel is wrong, and
+nothing in the response hints at it. Worked example (2026-08): a table's address column
+rendered `2.84027890695473e+22 Sept` for an entire deploy cycle while the Flux CSV, the
+`/api/ds/query` payload, the field type (`string`) and the deployed dashboard JSON all
+correctly returned `0x04f9a0073F439000C21B62ea2620b836901b845C`. Hours went into the data;
+one DOM read answered it. Verify the rendered cells whenever you change units, transforms,
+overrides, value mappings, `displayName`, or anything affecting frame count.
+
+**The image renderer's absence looks exactly like success.** `/render/d-solo/...` answers
+**HTTP 200** with a valid PNG that says "No image renderer available/installed" — a green
+status code and real image bytes. Never treat a 200 from `/render` as a screenshot; open the
+PNG, or skip it and read the DOM.
+
+Drive the deployed page with `agent-browser`, isolating one panel with `d-solo`:
+
+```bash
+agent-browser open "https://<grafana>/d-solo/<uid>/?panelId=<N>&from=now-30d&to=now&theme=light"
+agent-browser wait --load networkidle
+agent-browser eval 'const t=document.querySelector("[role=table],table");
+  Array.from(t.querySelectorAll("[role=row],tr")).slice(0,6).map(r=>
+    Array.from(r.querySelectorAll("[role=columnheader],[role=cell],th,td"))
+      .map(c=>c.innerText.trim()).join(" | ")).join("\n")'
+```
+
+Prefer reading DOM text over screenshotting: a coerced number or a truncated label is obvious
+in text and easy to skim past in a picture. If the Grafana sits behind an auth proxy
+(Cloudflare Access, oauth2-proxy), pass its credential as headers — `agent-browser open
+--headers '{"CF-Access-Client-Id":"…","CF-Access-Client-Secret":"…"}'` — and build the JSON
+from environment variables so the secret never enters shell history. A loopback/SSH path
+bypasses the proxy for API probes but usually cannot render the page, because absolute asset
+URLs come from `root_url` and point back at the protected hostname.
+
 Scan query response field labels for long or noisy metadata:
 
 ```text
