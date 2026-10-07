@@ -2,6 +2,20 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格的精简版。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [1.3.0] - 2026-10-07
+
+### 新增
+
+- **坑 11**：推理模型 thinking 死循环——长代码生成任务"光想不干"（实测 Ling-3.1-flash + 超详细规格 prompt + `reasoning_effort=high`：5 分钟 9300+ 个 `thinking_delta`、约 9 万字符，零 text、零 tool call，最后空返回）。根因：思考越长越觉得"还没想完美"，输出预算被 thinking 烧光（坑 8 同家族，但这次是零产出）。解法：prompt 明令"禁止在思考中写代码/画草图，直接调 write 工具落盘" + `--thinking low`；止损线：超 3 分钟零输出直接杀掉降档重跑。token 账：一次空跑约 2.3 万 thinking token（计入 output 最贵档），四次空跑超当日成功产出总和。
+- **坑 12**：`pi -p` 在 stdin 不 EOF 时假死（后台 exec 场景）——进程零 CPU（`do_epoll_wait`）、零 socket，十几分钟不动。根因：pi 把管道 stdin 当"前置 prompt 输入"等 EOF。解法：所有非交互 `pi -p` 一律 `</dev/null`。判别：`cat /proc/<pid>/wchan` + socket 数为 0 + 无 CPU 增长。
+- **§7 验证**新增：长代码生成任务 3 分钟零输出按坑 11 处理；后台/自动化 `pi -p` 必须 `</dev/null`（坑 12）。
+
+### 修订
+
+- 坑数 10 → 12；SKILL.md / README.md / troubleshooting.md 标题同步；version 1.2.0 → 1.3.0。
+
+---
+
 ## [1.2.0] - 2026-07-25
 
 ### 新增

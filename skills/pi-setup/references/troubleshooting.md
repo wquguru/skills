@@ -1,4 +1,4 @@
-# 故障排查：10 个已知坑
+# 故障排查：12 个已知坑
 
 每个坑按 现象 → 复现 → 根因 → 解法 → 回退 组织。遇异常先对照这里，再用 curl 探针二分定位。
 
@@ -88,6 +88,22 @@
 - **根因**：网关/上游瞬态故障，请求级别，不是 key、模型或配置问题。
 - **判别**：`curl -s -o /dev/null -w '%{http_code}' https://zenmux.ai/api/v1` 秒回（404 也算通）= 网关可达，挂死是请求级瞬态 → 直接杀掉重跑同样的命令，通常立刻成功。
 - **解法（自动化必做）**：任何脚本化调用包一层硬超时 + 有限重试（如 `timeout` 或驱动侧 5 分钟无进展即杀）；交互式使用发现卡住直接 Ctrl+C 重发。
+
+## 坑 11 — 推理模型 thinking 死循环：长代码生成任务光想不干
+
+- **现象**：`pi -p` 跑超长代码生成任务（如"一次写出完整游戏/页面"），几分钟零输出、零文件产出，退出码却是 0。`--mode json` 看事件流：几分钟内全是 `thinking_delta`（实测 5 分钟 9300+ 个、约 9 万字符），没有 `text_delta`、没有 tool call。
+- **复现**：推理模型（实测 Ling-3.1-flash，`reasoning: true`）+ 超详细规格 prompt（如逐项美术描述）+ `reasoning_effort=high`。把 thinking 日志扒出来看：模型在脑子里把代码写完、review 了一遍，就是不调 write 工具落盘。
+- **根因**：思考越长越觉得"还没想完美"，永远不行动；输出预算被 thinking 烧光后返回空。属坑 8 同家族（推理吃掉输出预算），但这次是**零产出**而非截断。降 thinking 档 alone 不够——`medium` 下同样复现。
+- **解法**：prompt 里明令"思考只用一句话做规划，**禁止在思考中写代码/画草图/做详细设计，直接调用 write 工具把完整代码写进文件**"，配合 `--thinking low`（或 medium）压思考预算。实测第五次一次成功落盘。
+- **止损判别**：任务超 3 分钟零 text、零 tool call → 直接杀掉，降档 + 加指令重跑，别等 6 分钟烧完。
+- **token 账**：一次空跑约 2.3 万 thinking token（计入 output，是最贵一档）；实测四次空跑烧掉约 9 万 token，超过当日所有成功产出总和。是 output 浪费的头号来源。
+
+## 坑 12 — `pi -p` 在 stdin 不 EOF 时假死
+
+- **现象**：后台 exec / 管道场景跑 `pi -p`，进程零 CPU（`wchan=do_epoll_wait`）、零 socket、十几分钟不动；`timeout` 不触发（进程没干活但也不退出）。
+- **复现**：stdin 保持打开不 EOF 时跑 `pi -p "..."` 且不带 `</dev/null`。前台交互式 shell 的 stdin 会关，所以只在后台/自动化里出现，极具迷惑性。
+- **根因**：pi 把管道 stdin 当"前置 prompt 输入"（cli.md：Piped stdin 会 prepend 到 prompt），stdin 不 EOF 就永远等输入。
+- **解法**：所有非交互 `pi -p` 调用一律 `</dev/null`；自动化脚本把这条写进调用模板。判别：`cat /proc/<pid>/wchan` 是 `do_epoll_wait` 且 `ls /proc/<pid>/fd | grep -c socket` 为 0、无 CPU 时间增长 = 中招。
 
 ## 通用 curl 探针
 

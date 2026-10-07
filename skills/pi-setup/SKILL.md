@@ -3,12 +3,12 @@ name: pi-setup
 description: This skill should be used when the user wants to install or configure Pi Agent (@earendil-works/pi-coding-agent) with DeepSeek (built-in), Ant-Ling Ring-2.6-1T (single-model custom provider), and ZenMux (multi-model OpenAI-compatible aggregator including Gemini 3.5 Flash, inclusionAI Ling-3.0-flash, Claude, GPT), including auth, models.json, settings.json, a curated extension set, and known-pitfall fixes. Triggers on "配置 pi"、"setup pi agent"、"pi 装一下"、"配 ring/deepseek/gemini/zenmux/ling 到 pi".
 license: MIT
 allowed-tools: "Read,Write,Edit,Bash,AskUserQuestion"
-version: "1.2.0"
+version: "1.3.0"
 ---
 
 # Pi Setup
 
-帮用户从零配置 Pi Agent，搭配 DeepSeek V4（内置）+ Ant-Ling Ring-2.6-1T（单模型自定义 provider）+ ZenMux（多模型聚合 provider，含 Gemini 3.5 Flash、inclusionAI Ling-3.0-flash、Claude、GPT 等），装一套精选扩展，并自动规避 10 个已知坑。
+帮用户从零配置 Pi Agent，搭配 DeepSeek V4（内置）+ Ant-Ling Ring-2.6-1T（单模型自定义 provider）+ ZenMux（多模型聚合 provider，含 Gemini 3.5 Flash、inclusionAI Ling-3.0-flash、Claude、GPT 等），装一套精选扩展，并自动规避 12 个已知坑。
 
 用户输入的参数：$ARGUMENTS
 
@@ -148,7 +148,9 @@ Ling-3.0-flash 再补一发端到端 smoke（非推理模型，无需 reasoning_
 cd /tmp && pi --provider zenmux --model inclusionai/ling-3.0-flash -p "reply with exactly: PONG" --no-extensions
 ```
 
-任何一步 `400 Invalid Request Messages`、`403 access_denied`、截断或其它异常，**先查** `references/troubleshooting.md`（10 个坑的现象→复现→根因→解法），按 curl 探针二分定位，再动手。
+任何一步 `400 Invalid Request Messages`、`403 access_denied`、截断或其它异常，**先查** `references/troubleshooting.md`（12 个坑的现象→复现→根因→解法），按 curl 探针二分定位，再动手。
+
+长代码生成任务若超 3 分钟零输出、零文件（无 text、无 tool call），按**坑 11** 处理：直接杀掉，prompt 加"禁止在思考中写代码、直接调 write 工具落盘"指令并降 thinking 档重跑。所有后台/自动化 `pi -p` 调用必须 `</dev/null`（**坑 12**）。
 
 ## 输出
 
