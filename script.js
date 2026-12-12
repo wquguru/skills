@@ -95,8 +95,8 @@ const I18N_ZH = {
   "fp.p": "这些技能沉淀了个人工作流、来之不易的配置经验和自动化习惯，让 agent 可以稳定复现。",
   "skill.agent-compat-sync":
     "通过安全的符号链接保持 Claude 与 Codex 仓库指令兼容，覆盖 <code>CLAUDE.md</code>、<code>AGENTS.md</code> 与技能目录。",
-  "skill.clean-my-loop":
-    "审计循环运行的 agent 任务、过期记忆文件、臃肿 prompt 与指令漂移，让自主工作保持可靠。",
+  "skill.clean-my-prompt":
+    "审计 agent 每次会话都要重读的指令上下文——CLAUDE.md、skill 与记忆文件——量出膨胀斜率、找出自相矛盾，并落成行数上限与提交门禁。",
   "skill.english-swe-daily":
     "帮助软件工程师在站会、Slack、代码评审、会议和日常闲聊中说出更自然的英语。",
   "skill.claude-5-best-practice":

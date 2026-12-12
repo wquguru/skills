@@ -4,6 +4,16 @@ A curated reference of natural expressions organized by topic. Draw from these d
 
 ---
 
+## Navigation
+
+- [🎙️ Standup Updates](#standup-updates)
+- [🙋 Asking for Help / Raising Blockers](#asking-for-help-raising-blockers)
+- [💬 Code Feedback (PR Comments & Reviews)](#code-feedback-pr-comments-reviews)
+- [🤝 Disagreeing Politely / Pushing Back](#disagreeing-politely-pushing-back)
+- [☕ Casual Small Talk](#casual-small-talk)
+
+---
+
 ## 🎙️ Standup Updates
 
 ### Giving progress

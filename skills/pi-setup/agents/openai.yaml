@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pi Agent Setup"
+  short_description: "安装并配置 Pi Agent 与其模型提供方"
+  default_prompt: "Use $pi-setup to install and configure Pi Agent with the DeepSeek, Ring and ZenMux providers."

@@ -1,0 +1,54 @@
+name: Agent docs
+
+# Structural gate for the instruction context this repo ships: budgets for the files an
+# agent loads on every session or every invoke, routing completeness and Navigation blocks
+# for the ones it loads on demand, and frontmatter/symlink drift.
+#
+# The same check runs in .pre-commit-config.yaml. Running it in both places is deliberate:
+# CI covers a clone where nobody ran `pre-commit install`.
+#
+# Pre-existing violations are listed with reasons in .agentdocs-exempt; every new one
+# fails the build. The checker is skills/clean-my-prompt/scripts/check_agent_docs.py —
+# this repo dogfoods its own skill.
+
+on:
+  pull_request:
+    paths: &doc_paths
+      - "skills/**/*.md"
+      - "skills/**/agents/openai.yaml"
+      - "Justfile"
+      - "skills/clean-my-prompt/scripts/check_agent_docs.py"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".agentdocs-exempt"
+      - ".github/workflows/agent-docs.yml"
+  push:
+    branches: [main]
+    paths: *doc_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Budgets, routing, structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check agent docs
+        run: |
+          python3 skills/clean-my-prompt/scripts/check_agent_docs.py \
+            --skills skills \
+            --instructions AGENTS.md \
+            --skill-budget 200 \
+            --instructions-budget 120 \
+            --description-budget 900 \
+            --commands-from Justfile \
+            --require-structure \
+            --require-openai-yaml \
+            --report-cost

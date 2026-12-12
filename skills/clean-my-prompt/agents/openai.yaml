@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clean My Prompt"
+  short_description: "审计并清理 agent 每次会话重读的常驻上下文"
+  default_prompt: "Use $clean-my-prompt to audit this repo's CLAUDE.md and skill corpus for decay, then propose the cuts and the gate that keeps them cut."

@@ -3,6 +3,17 @@
 This is a dated provenance record, not an operating policy. Reverify load-bearing
 facts against current official documentation before implementation or quotation.
 
+## Navigation
+
+- [Source hierarchy](#source-hierarchy)
+- [Volatile fact ledger](#volatile-fact-ledger)
+- [Field observations: subagent routing](#field-observations-subagent-routing)
+- [Field observation 2026-07-25: lead-orchestrator loop (Q-Solo Terminal)](#field-observation-2026-07-25-lead-orchestrator-loop-q-solo-terminal)
+- [Policy change 2026-07-26: Opus 5 becomes the default lead](#policy-change-2026-07-26-opus-5-becomes-the-default-lead)
+- [Updating this record](#updating-this-record)
+
+---
+
 ## Source hierarchy
 
 1. Current Anthropic model, API, pricing, and migration documentation.

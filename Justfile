@@ -89,3 +89,20 @@ status:
             fi
         done
     done
+
+# Budgets: AGENTS.md <= 120 lines (always loaded), each SKILL.md <= 200 (loaded on invoke).
+# references/ are uncapped but must be routed from their SKILL.md and carry a
+# "## Navigation" block past 100 lines. Also checks that every documented `just` recipe
+# and cited repo path really exists, and that each skill carries valid UI metadata.
+# Check agent-doc budgets, routing and structure (dogfoods clean-my-prompt)
+check:
+    @python3 skills/clean-my-prompt/scripts/check_agent_docs.py \
+        --skills skills \
+        --instructions AGENTS.md \
+        --skill-budget 200 \
+        --instructions-budget 120 \
+        --description-budget 900 \
+        --commands-from Justfile \
+        --require-structure \
+        --require-openai-yaml \
+        --report-cost

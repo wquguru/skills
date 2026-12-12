@@ -2,6 +2,22 @@
 
 每个坑按 现象 → 复现 → 根因 → 解法 → 回退 组织。遇异常先对照这里，再用 curl 探针二分定位。
 
+## Navigation
+
+- [坑 1 — shell rc 里的变量没 export，pi 子进程读不到](#坑-1-shell-rc-里的变量没-exportpi-子进程读不到)
+- [坑 2 — Ant-Ling 拒 `developer` 角色 → `400 Invalid Request Messages`](#坑-2-ant-ling-拒-developer-角色-400-invalid-request-messages)
+- [坑 3 — pi 默认隐藏 `xhigh` 档](#坑-3-pi-默认隐藏-xhigh-档)
+- [坑 4 — contextWindow / maxTokens 占位值太小（影响最大）](#坑-4-contextwindow-maxtokens-占位值太小影响最大)
+- [坑 5 — `defaultThinkingLevel` 是全局的，跨模型映射不一致](#坑-5-defaultthinkinglevel-是全局的跨模型映射不一致)
+- [坑 6 — 扩展快捷键冲突 `ctrl+alt+p`](#坑-6-扩展快捷键冲突-ctrlaltp)
+- [坑 7 — 误以为 DeepSeek 也要手配 models.json](#坑-7-误以为-deepseek-也要手配-modelsjson)
+- [坑 8 — Gemini 3.5 Flash 默认重 reasoning：max_tokens 给小直接空回](#坑-8-gemini-35-flash-默认重-reasoningmax_tokens-给小直接空回)
+- [坑 9 — 自定义 provider 的 `apiKey` 写裸环境变量名 → `403 access_denied`](#坑-9-自定义-provider-的-apikey-写裸环境变量名-403-access_denied)
+- [坑 10 — ZenMux 偶发死挂：请求无响应、pi 进程冻结](#坑-10-zenmux-偶发死挂请求无响应pi-进程冻结)
+- [通用 curl 探针](#通用-curl-探针)
+
+---
+
 ## 坑 1 — shell rc 里的变量没 export，pi 子进程读不到
 
 - **现象**：交互 shell 里 `echo $LING_API_KEY` 有值，但 pi 报无 key。

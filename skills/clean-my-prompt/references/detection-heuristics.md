@@ -1,7 +1,22 @@
-# Loop-decay detection heuristics
+# Decay detection heuristics
 
 Each smell below has a **quantitative trigger** (so findings are evidence, not vibes), a
 **why it hurts**, and a **fix**. Run them top to bottom; cite the actual numbers you measure.
+
+Smells 1–7 and the forensics section need a running loop; the R-series needs only `git log`
+and the file itself, so it applies in repo mode too.
+
+## Navigation
+
+- [1. Memory-as-changelog](#1-memory-as-changelog)
+- [2. Bloated index](#2-bloated-index)
+- [3. No-exit task rule](#3-no-exit-task-rule)
+- [4. Dead-end human handoff](#4-dead-end-human-handoff)
+- [5. Unbounded queue growth](#5-unbounded-queue-growth)
+- [6. Doc-as-cover](#6-doc-as-cover-claudemd--agentsmd)
+- [7. Stale / contradictory memory](#7-stale--contradictory-memory)
+- [Forensics: read the run history](#forensics-read-the-run-history-dont-guess)
+- [R1–R5: repo-mode smells](#repo-mode-smells-instruction-files-no-loop-required)
 
 Sizing + recency baseline first:
 
@@ -177,3 +192,50 @@ Signals that confirm a degenerate loop:
 - Real progress (merges, deploys, adopts) flatlines while reports stay confident.
 
 Bring these to Step 4 as the case for what to fix.
+
+## Repo-mode smells (instruction files, no loop required)
+
+These need no run history — `git log` plus the file itself is the whole evidence base.
+
+### R1. Same slope after a cut
+
+**Trigger:** reconstruct the line count per commit; a manual cut is followed by the same
+lines/day as before it.
+**Why it matters:** it falsifies "clean it again, more carefully" as a plan. Only a gate in
+the commit path changes a derivative.
+**Fix:** a cap chosen *below* the current size, plus a pre-commit hook and the repo's own
+`check` recipe (so a clone without the hook still fails in CI).
+
+### R2. A machine-falsifiable assertion that is false
+
+**Trigger:** extract every claim of the form "file X does not exist", "command Y does Z",
+"the constant is N", and check each. Date the claim against the fact with
+`git log -S '<phrase>'` versus `git log --diff-filter=A -- <path>`.
+**Why it matters:** one standing false assertion proves nobody reads the file as a whole.
+It is also the cheapest finding to make undeniable.
+**Fix:** correct it in place; then move that class of claim to a check rather than prose.
+
+### R3. Procedural-bullet sprawl
+
+**Trigger:** `grep -c '^\s*[-*] '` on the instruction file, and look for nested imperative
+lists.
+**Why it matters:** step-by-step bullets degrade fastest as they multiply — it is the usual
+mechanism behind "the agent ignores my CLAUDE.md".
+**Fix:** collapse to the rule; the procedure goes to a skill or a script.
+
+### R4. One fact, two homes
+
+**Trigger:** the same subject described in both the instruction file and a skill/reference.
+**Why it matters:** the two copies drift in *opposite* directions, which is what produces a
+file that contradicts itself.
+**Fix:** name three homes (rules and machine facts / descriptions of the code / incidents and
+rationale) and move each fact to exactly one.
+
+### R5. Append-only incident lore
+
+**Trigger:** a "lessons learned" / "踩过的坑" file that only ever grows, whose entries are
+prose with no test, lint rule or alert attached.
+**Why it matters:** prose-only lore works only when someone happens to read it, and it
+consumes context every session regardless.
+**Fix:** keep an entry in agent context only if it can be bound to a machine-executable
+check. Otherwise move it to an ordinary `docs/` file or leave it in `git log`.

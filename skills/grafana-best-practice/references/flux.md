@@ -2,9 +2,16 @@
 
 Query-writing detail for the InfluxDB Flux datasource: dimension handling, series naming, cost-aware reshaping, and the dual-bucket retention scheme. The one-line hard rules live in SKILL.md; this file carries the worked examples and the reasoning behind them.
 
+## Navigation
 
-## Flux And Dimension Rules
+- [Dimensions and grouping](#dimensions-and-grouping)
+- [Series naming and legends](#series-naming-and-legends)
+- [Reading a string field back](#reading-a-string-field-back)
+- [Long-Term Retention And Downsampling](#long-term-retention-and-downsampling)
 
+---
+
+## Dimensions and grouping
 
 For Telegraf `metric_version = 2`, Prometheus metrics land as measurement `prometheus`, with the metric name as `_field` and each Prometheus label as a tag (the field name below, `<metric_name>`, is e.g. `app_total_value_usd`):
 
@@ -53,12 +60,16 @@ When using `map()` to turn labels into friendly series names, finish with a boun
 
 `spread()` (and other aggregators) DROP every column that is not a group key or the aggregated value. A column you created with `map()` — e.g. a synthetic `display` name built from `subSource`/`sourceName` — is NOT a group key, so if you `map()` BEFORE `spread()` that column vanishes and the frame comes back with only `_value`. A bar chart then errors "Bar charts requires a string or time field", and a downstream `group([display]) |> sum` collapses everything to one null-labeled bucket ("No data in response"). Fix: run `map()` AFTER `spread()` (raw tags like `sourceName`/`subSource` survive spread because they are group keys, so the map's inputs are still present), or make the synthetic column a group key before aggregating. Compare a working sibling panel that groups by a real tag directly to spot this.
 
+## Series naming and legends
+
 The InfluxDB Flux datasource IGNORES `legendFormat` — series names come from the frame's group-key labels plus the panel's `displayName` (`${__field.labels.x}`). To name or split synthetic series, add the value as a tag AND make it a group key so it becomes a real label, then render via `displayName` (a bare `set()` not in the group key is NOT exposed as a label):
 
 ```flux
   |> set(key: "leg", value: "spot")     // not a label on its own
   |> group(columns: ["venue", "leg"])   // group key -> real label -> ${__field.labels.leg}
 ```
+
+## Reading a string field back
 
 **Reading a string field back.** Once a churning dimension is a string field rather than a
 tag (see *Tags Versus Fields*), every consumer that filtered or displayed it must pivot it in

@@ -15,6 +15,18 @@ change, prove it landed — `stat` the deployed file's mtime, diff it against th
 re-measure the metric — rather than trusting the commit. Then prove it took effect on live
 data, not just on disk.
 
+## Navigation
+
+- [Version-bump gotchas](#version-bump-gotchas)
+- [Post-deploy verification](#post-deploy-verification)
+- [Verifying the rendered page](#verifying-the-rendered-page)
+- [Monitoring-stack gotchas](#monitoring-stack-gotchas)
+- [Recovery: InfluxDB OOM Boot-Loop](#recovery-influxdb-oom-boot-loop)
+
+---
+
+## Version-bump gotchas
+
 Grafana major-version-bump gotchas (e.g. 10.x → 11.x — often forced because a setting is version-gated, like `message_thread_id` needing ≥ 10.4):
 
 - A dashboard provider that sets BOTH `folder:` and `folderUid:` crash-loops Grafana 11
@@ -30,6 +42,8 @@ Grafana major-version-bump gotchas (e.g. 10.x → 11.x — often forced because 
   (`finished to provision` with no `level=error` `Failed to provision`), datasources
   still decrypt (`/api/datasources` lists them; `/api/health` `database: ok`), the
   container has `0` restarts, and a delivery test still reaches the chat/thread.
+
+## Post-deploy verification
 
 Minimum post-deploy verification:
 
@@ -69,6 +83,8 @@ overrides, value mappings, `displayName`, or anything affecting frame count.
 status code and real image bytes. Never treat a 200 from `/render` as a screenshot; open the
 PNG, or skip it and read the DOM.
 
+## Verifying the rendered page
+
 Drive the deployed page with `agent-browser`, isolating one panel with `d-solo`:
 
 ```bash
@@ -97,6 +113,8 @@ url
 ```
 
 These labels may exist in storage, but should not leak into rendered field names after friendly `set/keep/group` handling.
+
+## Monitoring-stack gotchas
 
 Monitoring-stack (compose + Telegraf) gotchas:
 

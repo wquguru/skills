@@ -3,6 +3,16 @@
 Use these shapes only when the field affects execution. Do not repeat rules already
 provided by the active system, repository, or skill.
 
+## Navigation
+
+- [Lead task](#lead-task)
+- [Worker packet](#worker-packet)
+- [Fresh-context verifier](#fresh-context-verifier)
+- [Lead-orchestrator loop (field-validated pattern)](#lead-orchestrator-loop-field-validated-pattern)
+- [Cost-aware invocation](#cost-aware-invocation)
+
+---
+
 ## Lead task
 
 ```text

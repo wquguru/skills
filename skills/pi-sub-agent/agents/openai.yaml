@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pi Sub Agent"
+  short_description: "把执行委派给 pi + 廉价模型，Claude 负责判断与验收"
+  default_prompt: "Use $pi-sub-agent to delegate this implementation to a pi sub-agent on a cheap model, and verify the result independently."

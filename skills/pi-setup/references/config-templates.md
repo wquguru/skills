@@ -2,6 +2,17 @@
 
 > pi 配置目录 `~/.pi/agent/`。`!命令` 形式的 key：pi 取 stdout，进程内缓存一次，不会每请求都跑。
 
+## Navigation
+
+- [auth.json — DeepSeek 密钥](#authjson-deepseek-密钥)
+- [models.json — Ant-Ling Ring（自定义 provider）](#modelsjson-ant-ling-ring自定义-provider)
+- [models.json — ZenMux（多模型聚合 provider）](#modelsjson-zenmux多模型聚合-provider)
+- [settings.json — 默认模型 + enabledModels](#settingsjson-默认模型-enabledmodels)
+- [pi-sub-bar-settings.json — 解快捷键冲突（坑 6）](#pi-sub-bar-settingsjson-解快捷键冲突坑-6)
+- [扩展安装命令](#扩展安装命令)
+
+---
+
 ## auth.json — DeepSeek 密钥
 
 密钥在独立文件 `~/.deepseek`（`DEEPSEEK_API_KEY=sk-...`）时：

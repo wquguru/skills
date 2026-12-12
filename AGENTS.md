@@ -1,5 +1,13 @@
 # Repository Guidelines
 
+## Authority and Conflict Resolution
+
+- This file holds only the constraints every task in this repo must obey. Anything longer-form belongs in a skill's `references/`, and anything that is an incident or a rationale belongs in `git log`, not here.
+- `CLAUDE.md` is a symlink to this file. **Only edit `AGENTS.md`.**
+- Each skill's own `SKILL.md` is authoritative for how that skill works; this file never restates it.
+- `Justfile`, `external.yml` / `external.lock`, and `.github/workflows/` are the source of truth for commands, vendored pins, and CI. When this file disagrees with one of them, the other one wins — fix this file in the same change.
+- Do not hand-copy volatile lists here or into a `SKILL.md`: recipe names, skill inventories, version numbers, file counts. Name where the source of truth is instead. `just check` fails on a command this repo documents but does not define.
+
 ## Project Structure & Module Organization
 
 This repository is a **public** collection of Agent Skills (shareable; `npx skills add` / GitHub). Self-authored skills live in `skills/<skill-name>/`, and each skill must include a `SKILL.md`. Optional skill resources belong under the same skill folder, commonly `scripts/`, `references/`, `assets/`, and `agents/openai.yaml`. Third-party vendored skills are declared in `external.yml`, materialized into `external/` under a name prefix (e.g. `3rd-dashboarding`, `matt-grilling`), and pinned in `external.lock`. Site files for the public index live at the repository root (`index.html`, `styles.css`, `assets/`).
@@ -13,6 +21,7 @@ This repo must stay **self-contained**: contributors clone it alone and run `jus
 - `just add`: symlink all local and vendored skills into `~/.claude/skills`, `~/.codex/skills`, and `~/.grok/skills`.
 - `just remove`: remove only symlinks that point back to this repository.
 - `just status`: show whether each skill is linked in all destinations.
+- `just check`: gate this repo's own agent docs — budgets, routing completeness, structure.
 
 `add` never clobbers foreign symlinks or real directories (safe next to other personal installers).
 
@@ -46,6 +55,10 @@ Name skill folders with lowercase hyphen-case, for example `youtube-toolkit` or 
 ## Testing Guidelines
 
 Validate every changed skill with `quick_validate.py`. If a skill includes scripts, run a representative smoke test in a temporary directory or against harmless sample input. For symlink or filesystem automation, test both success and conflict paths before committing.
+
+Run `just check` before committing any `.md` change. It gates three things. **Budgets**, by how often the file is loaded: `AGENTS.md` under 120 lines (every session), each `SKILL.md` under 200 (on invoke), each frontmatter `description` under 900 chars (every session, and the platform truncates at 1024); `references/` are uncapped but must be routed from their `SKILL.md` and carry a `## Navigation` block past 100 lines. **Structure**, so an instruction file cannot regress to a flat bullet list. **Drift**, which is the only part that catches a false statement: a documented `just` recipe that does not exist, a cited repo path that does not exist, a missing or malformed `agents/openai.yaml`, a `CLAUDE.md`/`AGENTS.md` pair where neither is a symlink.
+
+The same check runs in CI (`.github/workflows/agent-docs.yml`), so a clone without `pre-commit install` still fails. `.agentdocs-exempt` suppresses named findings and should stay near-empty — prefer paying the debt to recording it, and never exempt a finding you have not understood.
 
 ### Security auditing
 

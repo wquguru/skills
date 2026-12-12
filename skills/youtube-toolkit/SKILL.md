@@ -79,6 +79,8 @@ Produces a hard-subbed mp4 with a translator watermark (e.g. `@handle 翻译`). 
 | Two subtitle lines stack / overlap | Source is rolling auto-captions → re-segment into non-overlapping sentences |
 | Subtitle missing in preview frame | `-ss` before `-i` resets PTS → add `-copyts` for preview seeks |
 | AV1+Opus `.mp4` won't play in QuickTime | Re-encode to H.264+AAC (`+faststart`) |
+| `HTTP Error 403: Forbidden` mid-download (after tens of MB) | Web client's stream URL got cut off → retry with `--extractor-args "youtube:player_client=mweb"` (works, but may cap at 360p); `ios` client may report *format not available* |
+| `HTTP Error 429` fetching a second subtitle language | Rate-limited after repeated requests → fetch one language per call, wait a while, or use the original-language track and translate yourself |
 | Chinese subtitles render as boxes | Pick a CJK font; macOS has `Hiragino Sans GB.ttc`, `STHeiti *.ttc`, `Songti.ttc`, `Arial Unicode.ttf` (no `PingFang.ttc` at the legacy path) |
 
 ## References

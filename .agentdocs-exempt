@@ -1,0 +1,17 @@
+# Exemptions for skills/clean-my-prompt/scripts/check_agent_docs.py
+#
+# Format:  <rule-id>  <path>  <reason>
+# Rule id and path must both match. An exemption suppresses exactly one finding on one
+# file — every *new* violation still fails the gate.
+#
+# Keep this list near-empty. It exists so a gate can land without a same-day rewrite of
+# everything it flags; an entry that outlives the change that created it has turned the
+# gate back into a reminder. Never add one for a finding you have not understood.
+
+# ── B3: frontmatter description over the 900-char budget ──────────────────────
+# The description is the only thing loaded on EVERY session, so it has the tightest
+# budget — but it is also the sole input to skill routing, and this skill's trigger
+# surface is genuinely wide (dashboards, Flux, alerting, Telegram delivery, InfluxDB
+# cardinality). Cutting it would cost real recall. Kept at 1020 of the platform's hard
+# 1024; revisit if the skill's scope narrows.
+B3  skills/grafana-best-practice/SKILL.md   1020 chars; wide trigger surface, deliberate

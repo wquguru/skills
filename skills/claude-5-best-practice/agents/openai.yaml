@@ -1,0 +1,4 @@
+interface:
+  display_name: "Claude 5 Best Practice"
+  short_description: "Claude 5 分档、effort 与子代理的成本路由"
+  default_prompt: "Use $claude-5-best-practice to pick the right Claude 5 tier and effort for this task and explain the cost trade-off."

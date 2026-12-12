@@ -2,9 +2,17 @@
 
 Dashboard information architecture and per-panel-type rules — what a reader should be able to answer from the first viewport, and how stat / timeseries / bar / table panels must be configured to say it honestly.
 
+## Navigation
 
-## Panel Readability Standards
+- [Dashboard information architecture](#dashboard-information-architecture)
+- [Stat and gauge panels](#stat-and-gauge-panels)
+- [Time series panels](#time-series-panels)
+- [Bar charts and bar gauges](#bar-charts-and-bar-gauges)
+- [Table panels](#table-panels)
 
+---
+
+## Dashboard information architecture
 
 Dashboard information architecture:
 
@@ -41,6 +49,8 @@ Dashboard information architecture:
   restart deltas, failing probes, queue age, and breaker/dependency state belong
   in the top row when they determine whether an operator should act now.
 
+## Stat and gauge panels
+
 Stat and gauge panels:
 
 - Set `fieldConfig.defaults.displayName` to a short value, often `${__field.labels.instance}` for per-instance cards.
@@ -48,6 +58,8 @@ Stat and gauge panels:
 - Do not allow raw names like `app_total_pnl_usd {environment="...", url="..."}` to render in compact cards.
 - Titles truncate at narrow widths: a `w: 3` card (8 per 24-col row) clips anything past ~10 chars into "Provider Brea…". Shorten the title or widen to `w: 4` (6 per row) — trimming redundant cards often buys the width. Redundant here means a card that just restates a series already broken out in a trend panel's table legend (per-token-class counts, etc.); drop those from the summary and keep the operating-question cards.
 - A green-only threshold (single `green` step at `null`) paints every value green, so an error count, a slow p95, or a deep queue reads as healthy. Give the operational cards honest bands: error/unpriced counts `yellow` at `≥1`; queue depth and oldest-age `yellow`/`red` at real thresholds; latency `yellow`/`red` in ms; higher-is-better gauges (coverage) inverted — `red` base, `yellow`, then `green`.
+
+## Time series panels
 
 Time series panels:
 
@@ -68,6 +80,8 @@ Time series panels:
 - Use tooltip sorting consistent with legend sorting.
 - Do not plot two different units on one axis. A panel that mixes seconds (oldest-queue-age ~1000s) with a count (queue depth ~10), or percent (coverage 0–100) with a backlog count, scales to the larger unit and flattens the smaller series to the zero line. Give the secondary metric its own right axis via a field override — match it (`byRegexp` on the friendly series name, since Flux gives no `legendFormat`) and set `custom.axisPlacement: right` plus the correct `unit`/`min`/`max`. Rename the raw `_field` (`queues_enrichOldestAgeS`) to a friendly, matchable label first.
 
+## Bar charts and bar gauges
+
 Bar charts and bar gauges:
 
 - One frame per group-key value renders in the order the DATASOURCE returns them — lexical for InfluxDB — and a multi-frame bargauge has no panel-level sort to fix it. Measured: a funnel keyed by a `stage` tag drew `discovered / model_positive / priced / quoter_verified / real_depth / state_readable`, i.e. alphabetical, which is unreadable as a funnel and looks like a legitimate ordering rather than a bug. Either number the labels in the query (`"1 discovered"`, `"2 state readable"`, …, which also puts the intended order on screen), or collapse to a single frame and use the panel's own sort. If the values are monotone by construction, a table legend with `sortBy: "Last *"` recovers the order for free.
@@ -75,6 +89,8 @@ Bar charts and bar gauges:
 - For loss/PnL attribution, sort ascending to put the worst contributors first.
 - For counts, volume, holding time, or pressure, sort descending.
 - Hide legends when category labels already carry the meaning.
+
+## Table panels
 
 Table panels:
 

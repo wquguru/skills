@@ -1,0 +1,26 @@
+# Pre-commit hooks for this skills monorepo.
+#   Install: pre-commit install
+#   Run all: pre-commit run --all-files
+#
+# The same check runs in CI (.github/workflows/security-audit.yml), so a clone without
+# the hook installed still fails. That redundancy is the point — a gate that only exists
+# on one machine is a reminder, not a gate.
+
+repos:
+  - repo: local
+    hooks:
+      - id: agent-docs
+        name: "agent docs: budgets, routing, structure"
+        entry: >-
+          python3 skills/clean-my-prompt/scripts/check_agent_docs.py
+          --skills skills
+          --instructions AGENTS.md
+          --skill-budget 200
+          --instructions-budget 120
+          --description-budget 900
+          --commands-from Justfile
+          --require-structure
+          --require-openai-yaml
+        language: system
+        files: '^(AGENTS\.md|CLAUDE\.md|Justfile|skills/.*\.(md|ya?ml)|\.agentdocs-exempt)$'
+        pass_filenames: false

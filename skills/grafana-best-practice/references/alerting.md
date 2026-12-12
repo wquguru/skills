@@ -5,6 +5,17 @@ datasource query (`datasourceUid` = your InfluxDB uid), `B` = `reduce`
 (last/max), `C` = `threshold`; `B`/`C` use `datasourceUid: __expr__` and
 `condition: C`.
 
+## Navigation
+
+- [Alert-rule Flux differs from panel Flux](#alert-rule-flux-differs-from-panel-flux)
+- [Notification delivery](#notification-delivery)
+- [Message templates](#message-templates)
+- [Verifying against the live system](#verifying-against-the-live-system)
+
+---
+
+## Alert-rule Flux differs from panel Flux
+
 Alert-rule Flux differs from panel Flux: the reduce/threshold expression
 (`__expr__`) wants the per-series time-series frames the InfluxDB datasource
 returns, not a reshaped table. (Flux/InfluxDB-datasource specific; PromQL/other
@@ -33,6 +44,8 @@ datasources don't hit this.)
   legitimately empty), test with the filter loosened to a common value — if
   `status == "OK"` returns rows and `status == "CARRY_WATCH"` returns none, the
   query is sound and the emptiness is real.
+
+## Notification delivery
 
 Notification delivery (Telegram, but the lesson generalizes):
 
@@ -81,6 +94,8 @@ Notification delivery (Telegram, but the lesson generalizes):
   Build button URLs from the public base (e.g. Grafana's `GF_SERVER_ROOT_URL`), not the
   in-network address.
 
+## Message templates
+
 Notification message templates (body composition, not just delivery):
 
 - **Render a `group_by` label ONCE in the header, not in every rule's summary.** When the
@@ -101,6 +116,8 @@ Notification message templates (body composition, not just delivery):
   rendered inside `{{ if gt (len .Alerts.Firing) 0 }}`, a message that contains ONLY resolved
   alerts prints no env/instance — a silent context gap (which instance resolved?). Add the same
   `{{ with .CommonLabels.<label> }}…{{ end }}` segment to the `🟢 Resolved` subheader too.
+
+## Verifying against the live system
 
 Verify alerting against the live system, not file diffs:
 

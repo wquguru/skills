@@ -1,5 +1,13 @@
 # Installation & recipe cookbook
 
+## Navigation
+
+- [Tool installation](#tool-installation)
+- [yt-dlp recipes](#yt-dlp-recipes)
+- [ffmpeg recipes](#ffmpeg-recipes)
+
+---
+
 ## Tool installation
 
 ### macOS (Homebrew)

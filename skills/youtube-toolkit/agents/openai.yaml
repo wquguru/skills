@@ -1,0 +1,4 @@
+interface:
+  display_name: "YouTube Toolkit"
+  short_description: "用 yt-dlp 与 ffmpeg 下载并后处理 YouTube 视频"
+  default_prompt: "Use $youtube-toolkit to download this YouTube video and post-process it with ffmpeg."

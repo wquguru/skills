@@ -1,0 +1,4 @@
+interface:
+  display_name: "English SWE Daily"
+  short_description: "软件工程师的每日英语表达练习"
+  default_prompt: "Use $english-swe-daily to run today's English practice session for software engineering contexts."
